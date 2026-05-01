@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us | HydraSense Pipeline Intelligence</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0a0a0a;
+            color: #ffffff;
+        }
+
+        .form-input {
+            background-color: #1a1a1a;
+            border: 1px solid #333;
+            color: white;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-input:focus {
+            border-color: #ff3b30;
+            outline: none;
+        }
+
+        .btn-primary {
+            background-color: #ff3b30;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: #e6352b;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="flex items-center justify-between px-8 py-6 sticky top-0 z-50 bg-[#0a0a0a]/80 backdrop-blur-md">
+        <div class="flex items-center">
+            <a href="index.html">
+                <img src="logo.png" alt="HydraSense" style="height:70px;width:auto; transform: translateY(px);">
+            </a>
+        </div>
+        
+        <div class="hidden md:flex items-center space-x-10">
+            <a href="index.html" class="text-sm font-semibold tracking-widest hover:text-red-500 transition">HOME</a>
+            
+        </div>
+
+        <!-- Mobile Menu Toggle (Simplified) -->
+        <div class="md:hidden">
+            <button class="text-white">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="pt-20 pb-12 text-center px-4">
+        <h1 class="text-4xl md:text-6xl font-bold tracking-tighter mb-4">CONNECT WITH US.</h1>
+        <p class="text-gray-400 max-w-2xl mx-auto text-lg">Whether you're looking to monitor your infrastructure or need a custom solution, our team is ready to help you optimize your pipeline intelligence.</p>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 pb-24">
+        <div class="grid md:grid-cols-2 gap-12 mt-12">
+            
+            <!-- Contact Us Section -->
+            <section class="glass-card p-8 md:p-12 rounded-lg">
+                <h2 class="text-2xl font-bold mb-8 border-l-4 border-red-500 pl-4">GENERAL INQUIRIES</h2>
+                <form id="contactForm" class="space-y-6">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="flex flex-col">
+                            <label class="text-xs font-bold text-gray-500 mb-2 uppercase tracking-wider">First Name</label>
+                            <input type="text" placeholder="John" class="form-input p-3 rounded text-sm">
+                        </div>
+                        <div class="flex flex-col">
+                            <label class="text-xs font-bold text-gray-500 mb-2 uppercase tracking-wider">Last Name</label>
+                            <input type="text" placeholder="Doe" class="form-input p-3 rounded text-sm">
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-col">
+                        <label class="text-xs font-bold text-gray-500 mb-2 uppercase tracking-wider">Email Address</label>
+                        <input type="email" placeholder="john@company.com" class="form-input p-3 rounded text-sm">
+                    </div>
+
+                    <div class="flex flex-col">
+                        <label class="text-xs font-bold text-gray-500 mb-2 uppercase tracking-wider">Subject</label>
+                        <select class="form-input p-3 rounded text-sm">
+                            <option>Technical Support</option>
+                            <option>Partnership Opportunities</option>
+                            <option>Careers</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+
+                    <div class="flex flex-col">
+                        <label class="text-xs font-bold text-gray-500 mb-2 uppercase tracking-wider">Message</label>
+                        <textarea rows="4" placeholder="How can we help?" class="form-input p-3 rounded text-sm resize-none"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full btn-primary py-4 font-bold tracking-widest text-sm uppercase rounded shadow-lg">Send Message</button>
+                </form>
+            </section>
+
+            <!-- Book Demo Section -->
+            <section class="glass-card p-8 md:p-12 rounded-lg bg-gradient-to-br from-[#111] to-[#0a0a0a]">
+                <h2 class="text-2xl font-bold mb-8 border-l-4 border-red-500 pl-4">BOOK A LIVE DEMO</h2>
+                <p class="text-gray-400 mb-8 text-sm">See HydraSense Intelligence in action. We'll show you how our real-time monitoring can transform your network efficiency.</p>
+                
+                <form id="demoForm" class="space-y-6">
+                    <div class="flex flex-col">
+                        <label class="text-xs font-bold text-gray-500 mb-2 uppercase tracking-wider">Company Name</label>
+                        <input type="text" placeholder="Energy Corp" class="form-input p-3 rounded text-sm">
+                    </div>
+
+                    <div class="flex flex-col">
+                        <label class="text-xs font-bold text-gray-500 mb-2 uppercase tracking-wider">Job Title</label>
+                        <input type="text" placeholder="Operations Manager" class="form-input p-3 rounded text-sm">
+                    </div>
+
+                    <div class="flex flex-col">
+                        <label class="text-xs font-bold text-gray-500 mb-2 uppercase tracking-wider">Industry</label>
+                        <select class="form-input p-3 rounded text-sm">
+                            <option>Oil & Gas</option>
+                            <option>Water Distribution</option>
+                            <option>Chemical Manufacturing</option>
+                            <option>Infrastructure Logistics</option>
+                        </select>
+                    </div>
+
+                    <div class="flex flex-col">
+                        <label class="text-xs font-bold text-gray-500 mb-2 uppercase tracking-wider">Preferred Date</label>
+                        <input type="date" class="form-input p-3 rounded text-sm">
+                    </div>
+
+                    <div class="bg-red-500/10 border border-red-500/20 p-4 rounded text-xs text-gray-300">
+                        <p>Our team typically responds to demo requests within 4 business hours to schedule a walkthrough.</p>
+                    </div>
+
+                    <button type="submit" class="w-full btn-primary py-4 font-bold tracking-widest text-sm uppercase rounded shadow-lg">Request Walkthrough</button>
+                </form>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/5 py-12 px-8 bg-[#050505]">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center space-y-8 md:space-y-0">
+            <div>
+                
+            </div>
+            <div class="flex space-x-8 text-xs font-bold text-gray-500 uppercase tracking-widest">
+                <a href="#" class="hover:text-white transition">Privacy Policy</a>
+                <a href="#" class="hover:text-white transition">Terms of Service</a>
+                <a href="#" class="hover:text-white transition">LinkedIn</a>
+                <a href="#" class="hover:text-white transition">Twitter</a>
+            </div>
+            <div class="text-xs text-gray-600">
+                &copy; 
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Simple form handling logic
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Contact request sent! Our team will reach out soon.');
+            this.reset();
+        });
+
+        document.getElementById('demoForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Demo request received! We will contact you to confirm the time.');
+            this.reset();
+        });
+    </script>
+</body>
+</html>

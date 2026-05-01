@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hydrasense Products | Pipeline Sensor Intelligence</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    :root {
+      --bg: #08090b;
+      --panel: #121318;
+      --muted: #a7a9ae;
+      --line: rgba(255, 255, 255, 0.12);
+      --red: #ff3d42;
+      --green: #24e16a;
+      --blue: #4078ff;
+      --purple: #9458ff;
+      --orange: #ff8031;
+      --yellow: #d7a900;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 62% 18%, rgba(255, 255, 255, 0.10), transparent 28rem),
+        radial-gradient(circle at 8% 40%, rgba(21, 47, 57, 0.42), transparent 22rem),
+        linear-gradient(180deg, #050506 0%, #121316 44%, #070d14 100%);
+      color: #f5f5f5;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .grain {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      opacity: 0.17;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: linear-gradient(to bottom, black, transparent 92%);
+    }
+
+    .nav-link {
+      position: relative;
+      letter-spacing: 0.12em;
+      color: rgba(255, 255, 255, 0.72);
+      transition: color 220ms ease;
+    }
+
+    .nav-link:hover,
+    .nav-link.is-active {
+      color: #ffffff;
+    }
+
+    .nav-link.is-active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -0.65rem;
+      height: 2px;
+      background: var(--red);
+    }
+
+    .brand-word {
+      letter-spacing: -0.06em;
+      line-height: 0.88;
+      font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+    }
+
+    .hero-line {
+      position: relative;
+      height: 1px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .hero-line::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 -30%;
+      width: 30%;
+      background: linear-gradient(90deg, transparent, rgba(255, 61, 66, 0.95), transparent);
+      animation: signalSweep 5.5s ease-in-out infinite;
+    }
+
+    .sensor-row {
+      border-top: 1px solid var(--line);
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 700ms ease, transform 700ms ease, border-color 240ms ease;
+    }
+
+    .sensor-row.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .sensor-row:hover {
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .sensor-media {
+  position: relative;
+
+  width: 460px;          /* makes it vertical */
+  height: 460px;
+
+  margin: auto;
+  overflow: hidden;
+
+  border: 1px dashed rgba(255, 255, 255, 0.18);
+
+  /* KEEP your background */
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.01)),
+    radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.13), transparent 12rem);
+}
+
+    .sensor-media img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 1;
+      transition: transform 650ms ease, opacity 240ms ease;
+    }
+
+    .sensor-row:hover .sensor-media img {
+      transform: scale(1.035);
+    }
+
+    .sensor-media.is-empty img {
+      opacity: 0;
+    }
+
+    .sensor-media.is-empty .image-note {
+      opacity: 1;
+    }
+
+    .image-note {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 2rem;
+      text-align: center;
+      color: rgba(255, 255, 255, 0.58);
+      opacity: 0;
+    }
+
+    .image-note span {
+      display: block;
+      max-width: 24rem;
+      font-size: 0.78rem;
+      line-height: 1.7;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .spec-key {
+      color: rgba(255, 255, 255, 0.54);
+    }
+
+    .system-thread {
+      position: relative;
+    }
+
+    .system-thread::before {
+      content: "";
+      position: absolute;
+      left: 0.48rem;
+      top: 1.15rem;
+      bottom: 1.15rem;
+      width: 1px;
+      background: linear-gradient(to bottom, var(--red), rgba(255,255,255,0.12), var(--blue));
+    }
+
+    .thread-dot {
+      position: relative;
+      width: 0.95rem;
+      height: 0.95rem;
+      flex: 0 0 auto;
+      border: 1px solid currentColor;
+      background: #090a0c;
+    }
+
+    .thread-dot::after {
+      content: "";
+      position: absolute;
+      inset: 0.22rem;
+      background: currentColor;
+    }
+
+    .pulse-point {
+      animation: pointPulse 2.8s ease-in-out infinite;
+    }
+
+    @keyframes signalSweep {
+      0%, 22% { transform: translateX(0); opacity: 0; }
+      35% { opacity: 1; }
+      75% { transform: translateX(430%); opacity: 1; }
+      100% { transform: translateX(430%); opacity: 0; }
+    }
+
+    @keyframes pointPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 61, 66, 0); }
+      50% { box-shadow: 0 0 0 10px rgba(255, 61, 66, 0.12); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen overflow-x-hidden antialiased">
+  <div class="grain"></div>
+
+  <header class="fixed top-0 w-full z-50 bg-black">
+  <nav class="flex justify-between items-center px-8 py-3">
+
+    <!-- LOGO -->
+    <a href="index.html">
+      <img src="logo.png" style="height:65px;">
+    </a>
+
+    <!-- HOME -->
+    <a href="index.html"
+       class="text-white text-sm uppercase tracking-widest font-semibold">
+       Home
+    </a>
+
+  </nav>
+</header>
+
+  <main>
+     <section class="relative flex min-h-screen items-end px-6 pb-16 pt-32 lg:px-14 lg:pb-24">
+      
+
+
+      <div class="mx-auto w-full max-w-[116rem]">
+        <div class="max-w-5xl">
+          <p class="mb-5 text-sm font-bold uppercase tracking-[0.32em] text-red-400">Pipeline Sensor Products</p>
+          <h1 class="brand-word text-7xl uppercase text-white sm:text-8xl lg:text-9xl xl:text-[11rem]">Hydrasense</h1>
+          <p class="mt-8 max-w-3xl text-3xl font-black uppercase tracking-[-0.04em] text-white sm:text-5xl">Six field-ready modules for pipeline intelligence.</p>
+          <p class="mt-6 max-w-2xl text-lg leading-8 text-white/62 sm:text-xl">Flow, pressure, valve state, heat, vibration, and control data are converted into one dependable operating picture for pipeline teams.</p>
+          <div class="mt-10 flex flex-wrap gap-4">
+            <a href="index.html" class="rounded-md border border-white/25 px-7 py-4 text-sm font-bold uppercase tracking-wide text-white transition hover:border-white/50">Back to Home</a>
+          </div>
+        </div>
+        <div class="hero-line mt-14 max-w-5xl"></div>
+      </div>
+    </section>
+
+    <section class="px-6 py-20 lg:px-14" aria-labelledby="difference-title">
+      <div class="mx-auto grid max-w-[116rem] gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+        <div>
+          <p class="text-sm font-bold uppercase tracking-[0.28em] text-red-400">Why it is different</p>
+          <h2 id="difference-title" class="mt-4 max-w-xl text-4xl font-black uppercase tracking-[-0.04em] text-white sm:text-5xl">One sensing architecture, not six disconnected readings.</h2>
+        </div>
+        <div class="system-thread space-y-8 pl-10 text-white/68">
+          <div class="flex gap-5">
+            <span class="thread-dot pulse-point text-red-400"></span>
+            <p class="max-w-4xl leading-8"><strong class="text-white">Context-aware measurement:</strong> Flow, pressure, temperature, valve, and vibration data are read together, making alerts more accurate than threshold-only monitoring. Each module supports a specific operational risk, then the hub correlates the data before it reaches the dashboard.</p>
+          </div>
+          <div class="flex gap-5">
+            <span class="thread-dot text-white/55"></span>
+            <p class="max-w-4xl leading-8"><strong class="text-white">Faster response:</strong> Operators can see where an abnormal condition starts, what changed around it, and which field device needs attention first.</p>
+          </div>
+          <div class="flex gap-5">
+            <span class="thread-dot text-blue-400"></span>
+            <p class="max-w-4xl leading-8"><strong class="text-white">Lower operational risk:</strong> Continuous sensor visibility reduces blind spots, manual inspection dependency, product loss, energy waste, and unplanned downtime.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sensor-stack" class="px-6 py-20 lg:px-14" aria-labelledby="sensors-title">
+      <div class="mx-auto max-w-[116rem]">
+        <div class="mb-14 max-w-4xl">
+          <p class="text-sm font-bold uppercase tracking-[0.28em] text-red-400">Products</p>
+          <h2 id="sensors-title" class="mt-4 text-4xl font-black uppercase tracking-[-0.04em] text-white sm:text-5xl">The six modules used in the pipeline system.</h2>
+          <p class="mt-5 text-lg leading-8 text-white/58">Each section has a ready image slot. Replace the image path in the <code class="text-white/80">src</code> attribute whenever your final sensor photos or renders are available.</p>
+        </div>
+
+        <article class="sensor-row grid gap-9 py-14 lg:grid-cols-[0.92fr_1.08fr] lg:items-center" data-reveal>
+          <div class="sensor-media order-2 lg:order-1">
+            <img src="images/flowsensor1.png" alt="Flow sensor module for pipeline monitoring" onerror="this.closest('.sensor-media').classList.add('is-empty')">
+            <div class="image-note"><span>Add flow sensor image at images/flow-sensor.jpg or replace this src path.</span></div>
+          </div>
+          <div class="order-1 lg:order-2">
+            <div class="flex items-center justify-between gap-6 border-b border-white/10 pb-5">
+              <p class="text-sm font-bold uppercase tracking-[0.24em] text-blue-400">FS-001</p>
+              <p class="text-sm uppercase tracking-[0.18em] text-white/40">Flow Sensor</p>
+            </div>
+            <h3 class="mt-7 text-3xl font-black uppercase tracking-[-0.03em] text-white sm:text-4xl">Measures the actual movement of water through the line.</h3>
+            <p class="mt-6 text-lg leading-8 text-white/62">The flow sensor continuously reads discharge rate in cubic meters per hour so the system can compare expected demand against actual movement. Sudden drops, unusual spikes, or low-flow conditions can indicate leaks, blockage, pump inefficiency, or unauthorized draw.</p>
+            <dl class="mt-8 grid gap-4 text-sm uppercase tracking-[0.14em] sm:grid-cols-3">
+              <div><dt class="spec-key">Primary output</dt><dd class="mt-1 text-white">m3/h trend</dd></div>
+              <div><dt class="spec-key">Operational value</dt><dd class="mt-1 text-white">leak insight</dd></div>
+              <div><dt class="spec-key">Impact</dt><dd class="mt-1 text-white">less loss</dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <article class="sensor-row grid gap-9 py-14 lg:grid-cols-[1.08fr_0.92fr] lg:items-center" data-reveal>
+          <div>
+            <div class="flex items-center justify-between gap-6 border-b border-white/10 pb-5">
+              <p class="text-sm font-bold uppercase tracking-[0.24em] text-purple-400">VS-001</p>
+              <p class="text-sm uppercase tracking-[0.18em] text-white/40">Valve Sensor</p>
+            </div>
+            <h3 class="mt-7 text-3xl font-black uppercase tracking-[-0.03em] text-white sm:text-4xl">Verifies valve position instead of assuming it from commands.</h3>
+            <p class="mt-6 text-lg leading-8 text-white/62">The valve sensor confirms whether a valve is open, closed, or partially actuated. This removes a major blind spot in pipeline control because the dashboard reflects the real field state, not only the instruction sent from the control room.</p>
+            <dl class="mt-8 grid gap-4 text-sm uppercase tracking-[0.14em] sm:grid-cols-3">
+              <div><dt class="spec-key">Primary output</dt><dd class="mt-1 text-white">position %</dd></div>
+              <div><dt class="spec-key">Operational value</dt><dd class="mt-1 text-white">state proof</dd></div>
+              <div><dt class="spec-key">Impact</dt><dd class="mt-1 text-white">safer control</dd></div>
+            </dl>
+          </div>
+          <div class="sensor-media">
+            <img src="images/valvesensor.png" alt="Valve sensor module for pipeline control" onerror="this.closest('.sensor-media').classList.add('is-empty')">
+            <div class="image-note"><span>Add valve sensor image at images/valve-sensor.jpg or replace this src path.</span></div>
+          </div>
+        </article>
+
+        <article class="sensor-row grid gap-9 py-14 lg:grid-cols-[0.92fr_1.08fr] lg:items-center" data-reveal>
+          <div class="sensor-media order-2 lg:order-1">
+            <img src="images/temperaturesensor.png" alt="Temperature sensor module for pump and pipeline monitoring" onerror="this.closest('.sensor-media').classList.add('is-empty')">
+            <div class="image-note"><span>Add temperature sensor image at images/temperature-sensor.jpg or replace this src path.</span></div>
+          </div>
+          <div class="order-1 lg:order-2">
+            <div class="flex items-center justify-between gap-6 border-b border-white/10 pb-5">
+              <p class="text-sm font-bold uppercase tracking-[0.24em] text-orange-400">TS-001</p>
+              <p class="text-sm uppercase tracking-[0.18em] text-white/40">Temperature Sensor</p>
+            </div>
+            <h3 class="mt-7 text-3xl font-black uppercase tracking-[-0.03em] text-white sm:text-4xl">Tracks thermal stress around pumps and critical pipe segments.</h3>
+            <p class="mt-6 text-lg leading-8 text-white/62">Temperature readings help identify overheating pumps, abnormal friction, exposed sections under heat load, and conditions that can affect material life. When paired with vibration and flow data, temperature becomes an early warning signal instead of a late-stage alarm.</p>
+            <dl class="mt-8 grid gap-4 text-sm uppercase tracking-[0.14em] sm:grid-cols-3">
+              <div><dt class="spec-key">Primary output</dt><dd class="mt-1 text-white">degrees C</dd></div>
+              <div><dt class="spec-key">Operational value</dt><dd class="mt-1 text-white">heat risk</dd></div>
+              <div><dt class="spec-key">Impact</dt><dd class="mt-1 text-white">asset life</dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <article class="sensor-row grid gap-9 py-14 lg:grid-cols-[1.08fr_0.92fr] lg:items-center" data-reveal>
+          <div>
+            <div class="flex items-center justify-between gap-6 border-b border-white/10 pb-5">
+              <p class="text-sm font-bold uppercase tracking-[0.24em] text-yellow-400">VB-001</p>
+              <p class="text-sm uppercase tracking-[0.18em] text-white/40">Vibration Sensor</p>
+            </div>
+            <h3 class="mt-7 text-3xl font-black uppercase tracking-[-0.03em] text-white sm:text-4xl">Detects mechanical imbalance before failure becomes visible.</h3>
+            <p class="mt-6 text-lg leading-8 text-white/62">The vibration sensor monitors movement patterns around pumps, mounts, and high-risk pipe sections. Changes in vibration can reveal cavitation, bearing wear, loose coupling, water hammer effects, or structural fatigue earlier than manual checks.</p>
+            <dl class="mt-8 grid gap-4 text-sm uppercase tracking-[0.14em] sm:grid-cols-3">
+              <div><dt class="spec-key">Primary output</dt><dd class="mt-1 text-white">mm/s trend</dd></div>
+              <div><dt class="spec-key">Operational value</dt><dd class="mt-1 text-white">failure signs</dd></div>
+              <div><dt class="spec-key">Impact</dt><dd class="mt-1 text-white">less downtime</dd></div>
+            </dl>
+          </div>
+          <div class="sensor-media">
+            <img src="images/vibrationsensor.png" alt="Vibration sensor module for pipeline and pump diagnostics" onerror="this.closest('.sensor-media').classList.add('is-empty')">
+            <div class="image-note"><span>Add vibration sensor image at images/vibration-sensor.jpg or replace this src path.</span></div>
+          </div>
+        </article>
+
+        <article class="sensor-row grid gap-9 py-14 lg:grid-cols-[0.92fr_1.08fr] lg:items-center" data-reveal>
+          <div class="sensor-media order-2 lg:order-1">
+            <img src="images/pressuresensor.png" alt="Pressure sensor module for downstream pipeline monitoring" onerror="this.closest('.sensor-media').classList.add('is-empty')">
+            <div class="image-note"><span>Add pressure sensor image at images/pressure-sensor.jpg or replace this src path.</span></div>
+          </div>
+          <div class="order-1 lg:order-2">
+            <div class="flex items-center justify-between gap-6 border-b border-white/10 pb-5">
+              <p class="text-sm font-bold uppercase tracking-[0.24em] text-red-400">PS-001</p>
+              <p class="text-sm uppercase tracking-[0.18em] text-white/40">Pressure Sensor</p>
+            </div>
+            <h3 class="mt-7 text-3xl font-black uppercase tracking-[-0.03em] text-white sm:text-4xl">Monitors downstream pressure to protect the network.</h3>
+            <p class="mt-6 text-lg leading-8 text-white/62">Pressure sensing provides live visibility into line stress and hydraulic behavior. Downstream pressure drops can point to leakage or valve issues, while pressure surges can reveal pump events, water hammer, or control instability that may damage infrastructure.</p>
+            <dl class="mt-8 grid gap-4 text-sm uppercase tracking-[0.14em] sm:grid-cols-3">
+              <div><dt class="spec-key">Primary output</dt><dd class="mt-1 text-white">bar reading</dd></div>
+              <div><dt class="spec-key">Operational value</dt><dd class="mt-1 text-white">line safety</dd></div>
+              <div><dt class="spec-key">Impact</dt><dd class="mt-1 text-white">fewer bursts</dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <article class="sensor-row grid gap-9 border-b border-white/10 py-14 lg:grid-cols-[1.08fr_0.92fr] lg:items-center" data-reveal>
+          <div>
+            <div class="flex items-center justify-between gap-6 border-b border-white/10 pb-5">
+              <p class="text-sm font-bold uppercase tracking-[0.24em] text-green-400">HUB-01</p>
+              <p class="text-sm uppercase tracking-[0.18em] text-white/40">Central IoT Hub</p>
+            </div>
+            <h3 class="mt-7 text-3xl font-black uppercase tracking-[-0.03em] text-white sm:text-4xl">Connects field sensors into one real-time intelligence layer.</h3>
+            <p class="mt-6 text-lg leading-8 text-white/62">The central hub receives sensor data, organizes it by location, and pushes it to the monitoring interface for analysis and alerts. It is what turns individual instruments into a coordinated pipeline intelligence system for faster decisions and reliable reporting.</p>
+            <dl class="mt-8 grid gap-4 text-sm uppercase tracking-[0.14em] sm:grid-cols-3">
+              <div><dt class="spec-key">Primary output</dt><dd class="mt-1 text-white">live telemetry</dd></div>
+              <div><dt class="spec-key">Operational value</dt><dd class="mt-1 text-white">data fusion</dd></div>
+              <div><dt class="spec-key">Impact</dt><dd class="mt-1 text-white">single view</dd></div>
+            </dl>
+          </div>
+          <div class="sensor-media">
+            <img src="images/iothub.png" alt="Central IoT hub for Hydrasense pipeline monitoring" onerror="this.closest('.sensor-media').classList.add('is-empty')">
+            <div class="image-note"><span>Add IoT hub image at images/iot-hub.jpg or replace this src path.</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="px-6 py-20 lg:px-14" aria-labelledby="impact-title">
+      <div class="mx-auto max-w-[116rem] border-t border-white/10 pt-14">
+        <div class="grid gap-10 lg:grid-cols-[0.75fr_1.25fr] lg:items-start">
+          <h2 id="impact-title" class="text-4xl font-black uppercase tracking-[-0.04em] text-white sm:text-5xl">Overall impact on the pipeline system.</h2>
+          <div class="grid gap-8 text-lg leading-8 text-white/62 md:grid-cols-3">
+            <p><strong class="block text-white">Predictive maintenance</strong> Teams can move from reactive repairs to evidence-based maintenance windows using temperature, vibration, and pressure trends.</p>
+            <p><strong class="block text-white">Operational confidence</strong> Flow, valve, and pressure data confirm what is happening inside the line without waiting for manual inspection.</p>
+            <p><strong class="block text-white">Resource protection</strong> Faster anomaly detection reduces water loss, infrastructure strain, emergency response cost, and service disruption.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-white/10 px-6 py-8 lg:px-14">
+    <div class="mx-auto flex max-w-[116rem] flex-col gap-4 text-sm text-white/48 md:flex-row md:items-center md:justify-between">
+      <p class="font-bold uppercase tracking-[0.18em] text-white/70">Hydrasense Pipeline Intelligence</p>
+      <div class="flex gap-6 uppercase tracking-[0.16em]">
+        <a class="transition hover:text-white" href="index.html">Home</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.14 });
+
+    document.querySelectorAll("[data-reveal]").forEach((element) => revealObserver.observe(element));
+  </script>
+</body>
+</html>

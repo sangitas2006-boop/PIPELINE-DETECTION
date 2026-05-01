@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HydraSense</title>
+    <link rel="stylesheet" href="loader.css" />
+    <link rel="stylesheet" href="style.css" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        :root {
+            --teal: #00e5c0;
+            --teal-dim: rgba(0, 229, 192, 0.12);
+            --navy: #050d1a;
+            --navy-light: #0a1628;
+            --navy-mid: #0d1f3c;
+            --border: rgba(255, 255, 255, 0.08);
+            --muted: rgba(255, 255, 255, 0.5);
+            --font-display: 'Bebas Neue', sans-serif;
+            --font-mono: 'Space Mono', monospace;
+        }
+
+        /* ── STRIP ── */
+        .strip {
+            background: var(--teal);
+            color: #000;
+            text-align: center;
+            padding: 10px 20px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            letter-spacing: 2px;
+            font-weight: 700;
+            position: relative;
+            z-index: 200;
+        }
+
+        /* ── NO BRAINER ── */
+        .no-brainer {
+            background: var(--navy-light);
+            padding: 120px 80px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .no-brainer::before {
+            content: '';
+            position: absolute;
+            top: -200px;
+            right: -200px;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 229, 192, 0.06) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .nb-label {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 3px;
+            color: var(--teal);
+            text-transform: uppercase;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nb-label::before {
+            content: '';
+            display: inline-block;
+            width: 28px;
+            height: 1px;
+            background: var(--teal);
+        }
+
+        .nb-headline {
+            font-family: var(--font-display);
+            font-size: clamp(56px, 7vw, 96px);
+            line-height: 0.95;
+            color: #ffffff;
+            margin-bottom: 12px;
+        }
+
+        .nb-headline .accent {
+            color: var(--teal);
+        }
+
+        .nb-tagline {
+            font-size: 16px;
+            color: var(--muted);
+            font-style: italic;
+            margin-bottom: 60px;
+        }
+
+        .nb-intro {
+            max-width: 760px;
+            font-size: 18px;
+            line-height: 1.75;
+            color: rgba(255, 255, 255, 0.75);
+            margin-bottom: 80px;
+            border-left: 2px solid var(--teal);
+            padding-left: 28px;
+        }
+
+        .nb-stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 80px;
+        }
+
+        .nb-stat {
+            background: var(--teal-dim);
+            border: 1px solid rgba(0, 229, 192, 0.2);
+            border-radius: 100px;
+            padding: 12px 28px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nb-stat .num {
+            font-family: var(--font-display);
+            font-size: 32px;
+            color: var(--teal);
+            line-height: 1;
+        }
+
+        .nb-stat .desc {
+            font-size: 13px;
+            color: var(--muted);
+            max-width: 120px;
+            line-height: 1.3;
+        }
+
+        .nb-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+            background: var(--border);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .nb-card {
+            background: var(--navy);
+            padding: 40px 36px;
+            position: relative;
+            transition: background 0.3s;
+        }
+
+        .nb-card:hover {
+            background: var(--navy-mid);
+        }
+
+        .nb-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--teal);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+
+        .nb-card:hover::after {
+            transform: scaleX(1);
+        }
+
+        .nb-card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: var(--teal-dim);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .nb-card h4 {
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+
+        .nb-card p {
+            font-size: 14px;
+            line-height: 1.65;
+            color: var(--muted);
+        }
+
+        /* ── PRODUCTS ── */
+        .products {
+            background: var(--navy);
+            padding: 140px 80px;
+        }
+
+        .section-eyebrow {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 3px;
+            color: var(--teal);
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-eyebrow::before {
+            content: '';
+            display: inline-block;
+            width: 28px;
+            height: 1px;
+            background: var(--teal);
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: clamp(48px, 6vw, 80px);
+            line-height: 1;
+            margin-bottom: 80px;
+            color: #ffffff;
+        }
+
+        .product-item {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            margin-bottom: 100px;
+            padding-bottom: 100px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .product-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .product-item.reverse {
+            direction: rtl;
+        }
+
+        .product-item.reverse>* {
+            direction: ltr;
+        }
+
+        .product-visual {
+            background: var(--navy-mid);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            aspect-ratio: 4/3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-visual::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 50% 50%, rgba(0, 229, 192, 0.08) 0%, transparent 70%);
+        }
+
+        /* PipeTest canvas fills its container */
+        #pipetest-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        /* ── RING GRAPHIC (PipeGuard card) ── */
+        .ring-graphic {
+            position: relative;
+            width: 180px;
+            height: 180px;
+        }
+
+        .ring-graphic .ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(0, 229, 192, 0.3);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: pulse-ring 3s ease-in-out infinite;
+        }
+
+        .ring-graphic .ring:nth-child(1) {
+            width: 60px;
+            height: 60px;
+            border-color: var(--teal);
+            animation-delay: 0s;
+        }
+
+        .ring-graphic .ring:nth-child(2) {
+            width: 110px;
+            height: 110px;
+            animation-delay: 0.5s;
+        }
+
+        .ring-graphic .ring:nth-child(3) {
+            width: 160px;
+            height: 160px;
+            animation-delay: 1s;
+        }
+
+        .ring-graphic .ring:nth-child(4) {
+            width: 210px;
+            height: 210px;
+            animation-delay: 1.5s;
+            opacity: 0.2;
+        }
+
+        .ring-graphic .dot {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 16px;
+            height: 16px;
+            background: var(--teal);
+            border-radius: 50%;
+            box-shadow: 0 0 20px var(--teal);
+        }
+
+        @keyframes pulse-ring {
+            0%, 100% {
+                opacity: 0.6;
+                transform: translate(-50%, -50%) scale(1);
+            }
+            50% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.05);
+            }
+        }
+
+        /* "VIEW 3D MODEL" button inside PipeGuard card */
+        .view-3d-btn {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: transparent;
+            border: 1px solid rgba(0, 229, 192, 0.5);
+            color: var(--teal);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 2px;
+            padding: 8px 20px;
+            border-radius: 100px;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 2;
+            white-space: nowrap;
+        }
+
+        .view-3d-btn:hover {
+            background: var(--teal);
+            color: #000;
+        }
+
+        .scan-line {
+            width: 200px;
+            height: 2px;
+            background: var(--teal);
+            box-shadow: 0 0 10px var(--teal);
+            animation: scan 2.5s ease-in-out infinite;
+        }
+
+        @keyframes scan {
+            0% { transform: translateY(-60px); opacity: 0; }
+            20% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { transform: translateY(60px); opacity: 0; }
+        }
+
+        .scan-bars {
+            display: flex;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .scan-bar {
+            flex: 1;
+            border-radius: 4px;
+            background: var(--border);
+            height: 8px;
+        }
+
+        .scan-bar.active {
+            background: rgba(0, 229, 192, 0.4);
+        }
+
+        .grid-graphic {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            width: 200px;
+        }
+
+        .grid-cell {
+            aspect-ratio: 1;
+            border-radius: 4px;
+            background: var(--border);
+            animation: grid-pulse 4s ease-in-out infinite;
+        }
+
+        .grid-cell:nth-child(3n+1) {
+            animation-delay: 0.2s;
+            background: rgba(0, 229, 192, 0.15);
+        }
+
+        .grid-cell:nth-child(3n+2) {
+            animation-delay: 0.8s;
+        }
+
+        .grid-cell:nth-child(3n) {
+            animation-delay: 1.4s;
+            background: rgba(255, 59, 59, 0.12);
+        }
+
+        @keyframes grid-pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .product-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--teal-dim);
+            border: 1px solid rgba(0, 229, 192, 0.25);
+            border-radius: 100px;
+            padding: 6px 16px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--teal);
+            letter-spacing: 1px;
+            margin-bottom: 24px;
+        }
+
+        .product-tag .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--teal);
+            animation: blink 1.5s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .product-name {
+            font-family: var(--font-display);
+            font-size: clamp(40px, 5vw, 64px);
+            line-height: 1;
+            margin-bottom: 8px;
+            color: #ffffff;
+        }
+
+        .product-tagline {
+            font-size: 15px;
+            color: var(--teal);
+            font-weight: 500;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        .product-desc {
+            font-size: 16px;
+            line-height: 1.75;
+            color: rgba(255, 255, 255, 0.65);
+            margin-bottom: 32px;
+        }
+
+        .product-features {
+            list-style: none;
+            margin-bottom: 36px;
+        }
+
+        .product-features li {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .product-features li:last-child {
+            border-bottom: none;
+        }
+
+        .product-features li::before {
+            content: '→';
+            color: var(--teal);
+            font-family: var(--font-mono);
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .product-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: transparent;
+            border: 1px solid var(--teal);
+            color: var(--teal);
+            padding: 14px 28px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            letter-spacing: 1px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .product-cta:hover {
+            background: var(--teal);
+            color: #000;
+        }
+
+        .product-cta .arrow {
+            transition: transform 0.3s;
+        }
+
+        .product-cta:hover .arrow {
+            transform: translateX(4px);
+        }
+
+        /* ── TEAM ── */
+        .team-section {
+            background: linear-gradient(180deg, var(--navy) 0%, var(--navy-light) 100%);
+            padding: 120px 80px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .team-section::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 800px;
+            height: 800px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 229, 192, 0.05) 0%, transparent 65%);
+            pointer-events: none;
+        }
+
+        .team-section .section-eyebrow {
+            justify-content: center;
+        }
+
+        .team-section .section-title {
+            margin-bottom: 24px;
+        }
+
+        .team-desc {
+            max-width: 580px;
+            margin: 0 auto 60px;
+            font-size: 17px;
+            line-height: 1.75;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .team-pillars {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+            background: var(--border);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            max-width: 900px;
+            margin: 0 auto 60px;
+        }
+
+        .pillar {
+            background: var(--navy);
+            padding: 40px 32px;
+            transition: background 0.3s;
+        }
+
+        .pillar:hover {
+            background: var(--navy-mid);
+        }
+
+        .pillar-num {
+            font-family: var(--font-display);
+            font-size: 52px;
+            color: var(--teal);
+            opacity: 0.3;
+            line-height: 1;
+            margin-bottom: 12px;
+        }
+
+        .pillar h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+
+        .pillar p {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .team-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: #ff3b3b;
+            color: white;
+            padding: 16px 36px;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            letter-spacing: 1px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .team-cta:hover {
+            background: #cc2020;
+        }
+
+        /* ══════════════════════════════════════════
+           PIPEGUARD 3D MODAL
+        ══════════════════════════════════════════ */
+        #pipeguard-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(5, 13, 26, 0.85);
+            backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+        }
+
+        #pipeguard-modal.open {
+            display: flex;
+        }
+
+        .modal-inner {
+            position: relative;
+            width: min(700px, 90vw);
+            aspect-ratio: 4/3;
+            background: var(--navy-mid);
+            border: 1px solid rgba(0, 229, 192, 0.25);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 0 80px rgba(0, 229, 192, 0.12);
+            animation: modal-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+
+        @keyframes modal-in {
+            from { opacity: 0; transform: scale(0.88); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        #pipeguard-canvas {
+            width: 100% !important;
+            height: 100% !important;
+            display: block;
+        }
+
+        .modal-label {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 3px;
+            color: var(--teal);
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border);
+            color: #fff;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+            z-index: 10;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        /* ── RESPONSIVE ── */
+        @media(max-width:900px) {
+            .no-brainer, .products, .team-section { padding: 80px 30px; }
+            .nb-cards, .team-pillars { grid-template-columns: 1fr; }
+            .product-item { grid-template-columns: 1fr; }
+            .product-item.reverse { direction: ltr; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- BRAND LOADER -->
+    <script src="loader.js"></script>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-left">
+                <img src="logo.png" class="logo" />
+            </div>
+            <div class="nav-right">
+                <ul class="nav-links">
+                    <li><a href="#">HOME</a></li>
+                    <li><a href="contactus.html">CONTACT US</a></li>
+                    <li><a href="about.html">ABOUT</a></li>
+                    <li><a href="products.html">PRODUCTS</a></li>
+                </ul>
+                <a href="demo.html" class="demo-btn">DEMO</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <header class="hero">
+        <canvas id="canvas"></canvas>
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1 class="hero-heading">
+                    <span>HYDRASENSE</span>
+                    <span>PIPELINE</span>
+                    <span>INTELLIGENCE.</span>
+                </h1>
+                <p class="hero-sub">Smart monitoring for every line in your network.<br>Data-driven. Real-time. Precise.</p>
+                <div class="hero-buttons">
+                    <button class="btn-outline" onclick="window.location.href='demo.html'">
+  Request Demo
+</button>
+                    <button id="startfreetrial-btn" class="btn-outline" onclick="window.location.href='contactus.html'"> 
+  Start Free Trial
+</button>
+                </div>
+                <p class="hero-note"></p>
+            </div>
+        </div>
+    </header>
+
+    <!-- STRIP -->
+    <div class="strip">★ &nbsp; ULTRA-HIGH-FREQUENCY PRESSURE SAMPLING + MACHINE LEARNING &nbsp; ★ &nbsp; CERTIFIED NO-BRAINER &nbsp; ★</div>
+
+    <!-- NO BRAINER -->
+    <section class="no-brainer">
+        <div class="nb-label">Why HydraSense</div>
+        <h2 class="nb-headline">Certified<br><span class="accent">No-Brainer.</span></h2>
+        <p class="nb-tagline">It just works. (And yes, it's really that simple.)</p>
+        <p class="nb-intro">
+            We apply ultra-high-frequency pressure sampling and advanced machine learning to detect, pinpoint and
+            validate pipeline anomalies with unparalleled precision and speed. The results speak for themselves — but
+            who can resist the urge to brag? Not us, especially when it's a win for you.
+        </p>
+        <div class="nb-stats">
+            <div class="nb-stat">
+                <span class="num">&lt;4<span style="font-size:18px">min</span></span>
+                <span class="desc">Leak detected & located</span>
+            </div>
+            <div class="nb-stat">
+                <span class="num">99.8<span style="font-size:18px">%</span></span>
+                <span class="desc">Accuracy rate across deployments</span>
+            </div>
+            <div class="nb-stat">
+                <span class="num">0</span>
+                <span class="desc">False positives you need to chase</span>
+            </div>
+            <div class="nb-stat">
+                <span class="num">24/7</span>
+                <span class="desc">Autonomous monitoring, human backup</span>
+            </div>
+        </div>
+            <div class="nb-cards">
+            <div class="nb-card">
+                
+                <h4>Irrefutable Data</h4>
+                <p>Detect leaks with ultra-high-frequency pressure sampling, machine learning, and a growing database of real-world leak events.</p>
+            </div>
+            <div class="nb-card">
+                
+                <h4>Committed Partnership</h4>
+                <p>Choose the team committed to restoring your confidence — from initial pilot through ongoing support. Or go 100% hands-off. Your call.</p>
+            </div>
+            <div class="nb-card">
+                
+                <h4>Zero Revenue Loss</h4>
+                <p>Use precise, real-time data to reduce downtime, eliminate costly inefficiencies and prevent minor leaks from becoming major incidents.</p>
+            </div>
+        </div>
+    </section>
+        </div>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section class="products">
+        <div class="section-eyebrow">Our Solutions</div>
+        <h2 class="section-title">Our Product.<br>Total coverage.</h2>
+
+        <!-- ── PipeGuard ── -->
+        <div class="product-item">
+            <!-- Ring graphic in the card; 3D model lives only in the modal -->
+            <div class="product-visual" id="pipeguard-visual">
+    <canvas id="pipeguard-canvas"></canvas>
+</div>
+            <div class="product-info">
+                <div class="product-tag"><span class="dot"></span>LEAK DETECTION</div>
+                <h3 class="product-name">PipeGuard</h3>
+                <p class="product-tagline">Put false positives in your rearview.</p>
+                <p class="product-desc">Restore your peace of mind with PipeGuard — the leak detection solution that identifies leaks of all sizes within minutes using pressure pulse technology. Real-time alerts. Hyper-accurate locational data.</p>
+                <ul class="product-features">
+                    <li>Detects leaks of all sizes within minutes</li>
+                    <li>Pinpoint location accuracy within feet, not miles</li>
+                    <li>Zero false positives: every alert is a real event</li>
+                    <li>Works in static or flowing pipeline conditions</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ── PipeTest ── -->
+        <div class="product-item reverse">
+            <div class="product-visual" id="pipetest-visual">
+                <canvas id="pipetest-canvas"></canvas>
+            </div>
+            <div class="product-info">
+                <div class="product-tag"><span class="dot"></span>HYDRO TESTING</div>
+                <h3 class="product-name">PipeTest</h3>
+                <p class="product-tagline">Don't let your contractor leave home without it.</p>
+                <p class="product-desc">Demystify hydrostatic pressure testing with PipeTest — a compact hand-operated pump that pressurises your pipeline system to the required test pressure, while monitoring pressure and temperature across every stage. New leaks detected in under two minutes, located within feet.</p>
+                <ul class="product-features">
+                    <li>Hand-operated pump pressurises system to rated test pressure</li>
+                    <li>Continuous pressure & temperature monitoring across all test stages</li>
+                    <li>New leak detection in under two minutes, located within feet</li>
+                    <li>Confirms pipeline stability and test integrity with data-backed reports</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ── PipeScan ── -->
+        <div class="product-item">
+            <div class="product-visual">
+                <div style="text-align:center;">
+                    <div class="grid-graphic">
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell" style="background:rgba(255,59,59,0.5);"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                        <div class="grid-cell"></div>
+                    </div>
+                    <div style="margin-top:20px; font-family:var(--font-mono); font-size:11px; color:#ff3b3b; letter-spacing:2px;">BLOCKAGE LOCATED</div>
+                </div>
+            </div>
+            <div class="product-info">
+                <div class="product-tag"><span class="dot"></span>OBSTRUCTION DETECTION</div>
+                <h3 class="product-name">PipeScan</h3>
+                <p class="product-tagline">Choose the pig-agnostic obstruction finder.</p>
+                <p class="product-desc">Use PipeScan to accurately locate pipeline blockages — stuck pigs, wax, debris — whether your pipeline is static or flowing. Combine with monitoring and leak detection for full coverage with minimal setup.</p>
+                <ul class="product-features">
+                    <li>Pig-agnostic: works with any inspection tool</li>
+                    <li>Locates wax, debris, and stuck pigs accurately</li>
+                    <li>Static and flowing condition compatibility</li>
+                    <li>Combinable with leak detection for full coverage</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- TEAM -->
+    <section class="team-section">
+        <div class="section-eyebrow">The Team</div>
+        <h2 class="section-title">In your corner.<br>Every step.</h2>
+        <p class="team-desc">Totally autonomous, hands-off monitoring backed by hands-on customer support at every stage. The best of both worlds — built for operators who demand both.</p>
+        <div class="team-pillars">
+            <div class="pillar">
+                <div class="pillar-num">01</div>
+                <h4>Pilot & Onboarding</h4>
+                <p>We set everything up, calibrate to your network, and prove the system works before you commit further.</p>
+            </div>
+            <div class="pillar">
+                <div class="pillar-num">02</div>
+                <h4>Autonomous Monitoring</h4>
+                <p>Once live, the system runs itself. 24/7 coverage, zero babysitting required — unless you want it.</p>
+            </div>
+            <div class="pillar">
+                <div class="pillar-num">03</div>
+                <h4>Human-Backed Support</h4>
+                <p>Real experts available whenever you need them. Every alert validated. Every question answered.</p>
+            </div>
+        </div>
+        <button class="team-cta">Trust the Team → Let's Talk</button>
+    </section>
+
+    <script src="script.js"></script>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <script type="module" src="threejs-models.js"></script>
+
+</body>
+
+</html>

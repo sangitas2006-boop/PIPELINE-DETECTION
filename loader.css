@@ -1,0 +1,72 @@
+/* =========================================================
+   PIPELINE-PROJECT — BIRD LOADER STYLES
+========================================================= */
+
+#hs-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#hs-loader-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  will-change: transform, opacity;
+}
+
+/* ── Bird SVG container ── */
+#hs-logo-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#hs-bird {
+  display: block;
+}
+
+/* ── Tagline typewriter ── */
+#hs-tagline {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  color: rgba(255, 255, 255, 0.75);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 20px;
+}
+
+#hs-cursor {
+  animation: hs-blink 0.8s step-end infinite;
+  color: #fff;
+}
+
+@keyframes hs-blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+/* ── Progress bar ── */
+#hs-progress-wrap {
+  width: 180px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+#hs-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: #fff;
+  border-radius: 2px;
+  transition: width 0.03s linear;
+}

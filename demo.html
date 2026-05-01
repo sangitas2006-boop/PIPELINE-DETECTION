@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HydraSense — Pipeline Intelligence Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #0a0a0b;
+    --bg-secondary: #111114;
+    --bg-card: #16161a;
+    --bg-card-hover: #1e1e24;
+    --border: rgba(255,255,255,0.06);
+    --border-bright: rgba(255,255,255,0.12);
+    --accent-red: #e8352a;
+    --accent-red-dim: rgba(232,53,42,0.15);
+    --accent-red-glow: rgba(232,53,42,0.35);
+    --accent-orange: #f97316;
+    --accent-green: #22c55e;
+    --accent-green-dim: rgba(34,197,94,0.1);
+    --accent-blue: #3b82f6;
+    --accent-blue-dim: rgba(59,130,246,0.1);
+    --accent-yellow: #eab308;
+    --text-primary: #f0f0f0;
+    --text-secondary: #888898;
+    --text-dim: #555568;
+    --pipe-normal: #4a9eff;
+    --pipe-leak: #e8352a;
+    --pipe-warn: #eab308;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'Space Grotesk', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  
+  body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ===== MINI MAP WIDGET ===== */
+  #mini-map-container {
+    position: fixed;
+    top: 80px;
+    right: 20px;
+    z-index: 999;
+    transition: all 0.5s cubic-bezier(0.16,1,0.3,1);
+  }
+
+  #mini-map {
+    width: 220px;
+    height: 160px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-bright);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    position: relative;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04);
+    transition: all 0.3s ease;
+  }
+
+  #mini-map:hover {
+    border-color: rgba(59,130,246,0.4);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.6), 0 0 20px rgba(59,130,246,0.15);
+  }
+
+  .mini-map-label {
+    position: absolute;
+    bottom: 8px;
+    left: 10px;
+    font-size: 9px;
+    font-family: var(--font-mono);
+    color: var(--text-secondary);
+    letter-spacing: 0.05em;
+    z-index: 10;
+    text-transform: uppercase;
+  }
+
+  .mini-map-expand-hint {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(0,0,0,0.5);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3px 6px;
+    font-size: 9px;
+    font-family: var(--font-mono);
+    color: var(--text-dim);
+    z-index: 10;
+  }
+
+  /* Expanded Map */
+  #map-expanded {
+    display: none;
+    position: fixed;
+    left: 50%;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1000;
+    background: var(--bg-primary);
+    border-left: 1px solid var(--border-bright);
+    animation: slideInRight 0.4s cubic-bezier(0.16,1,0.3,1);
+  }
+
+  #map-expanded.active { display: flex; flex-direction: column; }
+
+  @keyframes slideInRight {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  .map-expanded-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .map-expanded-title {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+  }
+
+  .map-close-btn {
+    width: 32px; height: 32px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-secondary);
+    font-size: 16px;
+    transition: all 0.2s;
+  }
+  .map-close-btn:hover { background: var(--accent-red-dim); border-color: var(--accent-red); color: var(--accent-red); }
+
+  .map-expanded-body {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Map Legend */
+  .map-legend {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    background: rgba(10,10,11,0.9);
+    border: 1px solid var(--border-bright);
+    border-radius: 10px;
+    padding: 14px 16px;
+    z-index: 10;
+    backdrop-filter: blur(10px);
+  }
+  .map-legend h4 {
+    font-size: 10px;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+  }
+  .legend-item {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px; color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+  .legend-line {
+    width: 24px; height: 4px;
+    border-radius: 2px;
+  }
+
+  /* Map alert popup */
+  .map-alert-popup {
+    position: absolute;
+    background: rgba(10,10,11,0.95);
+    border: 1px solid;
+    border-radius: 10px;
+    padding: 12px 14px;
+    min-width: 160px;
+    z-index: 20;
+    backdrop-filter: blur(10px);
+    pointer-events: none;
+  }
+  .map-alert-popup.leak { border-color: var(--accent-red); }
+  .map-alert-popup.inspect { border-color: var(--accent-yellow); }
+  .map-alert-popup h5 {
+    font-size: 11px;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+  .map-alert-popup.leak h5 { color: var(--accent-red); }
+  .map-alert-popup.inspect h5 { color: var(--accent-yellow); }
+  .map-alert-popup p { font-size: 10px; color: var(--text-secondary); line-height: 1.5; }
+
+  /* ===== HEADER ===== */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,10,11,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: none;
+    padding: 0 40px;
+    height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .header-status {
+    display: flex; align-items: center; gap: 20px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .status-pill {
+    display: flex; align-items: center; gap: 6px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .status-pill.online {
+    background: var(--accent-green-dim);
+    border: 1px solid rgba(34,197,94,0.3);
+    color: var(--accent-green);
+  }
+  .status-pill.alert {
+    background: var(--accent-red-dim);
+    border: 1px solid rgba(232,53,42,0.3);
+    color: var(--accent-red);
+  }
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    animation: pulse-dot 2s infinite;
+  }
+  .status-dot.green { background: var(--accent-green); }
+  .status-dot.red { background: var(--accent-red); }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.7); }
+  }
+
+  .live-time {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  /* ===== HERO SECTION ===== */
+  .hero {
+    padding: 80px 40px 60px;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -200px; right: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(232,53,42,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent-red);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .hero-label::before {
+    content: '';
+    width: 20px; height: 1px;
+    background: var(--accent-red);
+  }
+
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    max-width: 600px;
+    margin-bottom: 16px;
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: var(--accent-red);
+  }
+
+  .hero-sub {
+    font-size: 15px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    max-width: 480px;
+    margin-bottom: 32px;
+  }
+
+  .hero-stats {
+    display: flex; gap: 40px;
+  }
+  .hero-stat-item {
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .hero-stat-val {
+    font-family: var(--font-mono);
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+  .hero-stat-val .unit { font-size: 13px; color: var(--text-dim); margin-left: 2px; }
+  .hero-stat-label {
+    font-size: 11px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* ===== MAIN DASHBOARD ===== */
+  .dashboard {
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  /* Alert Banner */
+  .alert-banner {
+    background: var(--accent-red-dim);
+    border: 1px solid rgba(232,53,42,0.3);
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    animation: alert-pulse 3s infinite;
+  }
+
+  @keyframes alert-pulse {
+    0%, 100% { border-color: rgba(232,53,42,0.3); }
+    50% { border-color: rgba(232,53,42,0.6); }
+  }
+
+  .alert-banner-left {
+    display: flex; align-items: center; gap: 14px;
+  }
+  .alert-icon {
+    width: 36px; height: 36px;
+    background: var(--accent-red);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    box-shadow: 0 0 20px var(--accent-red-glow);
+  }
+  .alert-text h3 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent-red);
+    margin-bottom: 3px;
+  }
+  .alert-text p {
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+  }
+  .alert-tag {
+    background: var(--accent-red);
+    color: white;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    padding: 4px 10px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    animation: blink 1.5s infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* Section labels */
+  .section-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 20px;
+  }
+  .section-header h2 {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .section-divider {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .section-badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* ===== SENSOR GRID ===== */
+  .sensor-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  @media (max-width: 900px) {
+    .sensor-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .sensor-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+
+  .sensor-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--sensor-color, var(--accent-blue));
+    opacity: 0.6;
+  }
+
+  .sensor-card:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-bright);
+    transform: translateY(-2px);
+  }
+
+  .sensor-card.alert-state {
+    --sensor-color: var(--accent-red);
+    border-color: rgba(232,53,42,0.25);
+    background: linear-gradient(135deg, var(--bg-card) 0%, rgba(232,53,42,0.03) 100%);
+  }
+
+  .sensor-card.warn-state {
+    --sensor-color: var(--accent-yellow);
+    border-color: rgba(234,179,8,0.25);
+  }
+
+  .sensor-top {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .sensor-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+  }
+
+  .sensor-id-tag {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    background: rgba(255,255,255,0.03);
+    padding: 3px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+
+  .sensor-name {
+    font-size: 11px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+
+  .sensor-value {
+    font-family: var(--font-mono);
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--text-primary);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .sensor-value.alert-val { color: var(--accent-red); }
+  .sensor-value.warn-val { color: var(--accent-yellow); }
+  .sensor-value.good-val { color: var(--accent-green); }
+
+  .sensor-unit {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-left: 3px;
+    font-family: var(--font-mono);
+  }
+
+  .sensor-bar-wrap {
+    margin-top: 14px;
+    height: 3px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .sensor-bar {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.8s ease;
+    background: var(--sensor-color, var(--accent-blue));
+  }
+
+  .sensor-mini-chart {
+    margin-top: 12px;
+    height: 36px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .sensor-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 12px;
+  }
+
+  .sensor-status-badge {
+    font-size: 10px;
+    font-family: var(--font-mono);
+    padding: 3px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .sensor-status-badge.ok { background: var(--accent-green-dim); color: var(--accent-green); border: 1px solid rgba(34,197,94,0.2); }
+  .sensor-status-badge.critical { background: var(--accent-red-dim); color: var(--accent-red); border: 1px solid rgba(232,53,42,0.2); }
+  .sensor-status-badge.warning { background: rgba(234,179,8,0.1); color: var(--accent-yellow); border: 1px solid rgba(234,179,8,0.2); }
+
+  .sensor-delta {
+    font-size: 10px;
+    font-family: var(--font-mono);
+    color: var(--text-dim);
+  }
+  .sensor-delta.up { color: var(--accent-red); }
+  .sensor-delta.down { color: var(--accent-green); }
+
+  /* ===== DATA TABLE ===== */
+  .data-table-container {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .data-table-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  thead th {
+    padding: 12px 20px;
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    background: rgba(255,255,255,0.02);
+    border-bottom: 1px solid var(--border);
+    font-weight: 400;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.2s;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(255,255,255,0.02); }
+  tbody tr.row-alert { background: rgba(232,53,42,0.04); }
+  tbody tr.row-alert:hover { background: rgba(232,53,42,0.07); }
+  tbody tr.row-warn { background: rgba(234,179,8,0.03); }
+
+  tbody td {
+    padding: 14px 20px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .td-sensor-id { color: var(--text-primary); font-weight: 500; }
+  .td-location { color: var(--text-secondary); }
+  .td-value { color: var(--text-primary); }
+  .td-value.alert { color: var(--accent-red); }
+  .td-value.warn { color: var(--accent-yellow); }
+
+  .td-status-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 8px;
+    border-radius: 5px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .td-status-badge.safe { background: var(--accent-green-dim); color: var(--accent-green); }
+  .td-status-badge.leak { background: var(--accent-red-dim); color: var(--accent-red); }
+  .td-status-badge.inspect { background: rgba(234,179,8,0.1); color: var(--accent-yellow); }
+  .td-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+  /* ===== CHART SECTION ===== */
+  .charts-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 900px) {
+    .charts-row { grid-template-columns: 1fr; }
+  }
+
+  .chart-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .chart-card-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .chart-card-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .chart-card-sub {
+    font-size: 11px;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    margin-top: 2px;
+  }
+
+  .chart-wrap {
+    padding: 20px 24px;
+    height: 180px;
+    position: relative;
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    padding: 24px 40px;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+  }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+  /* Map overlay */
+  #map-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 998;
+    backdrop-filter: blur(4px);
+  }
+  #map-overlay.active { display: block; }
+
+</style>
+</head>
+<body>
+
+    
+
+<!-- Mini Map Widget -->
+<div id="mini-map-container">
+  <div id="mini-map" onclick="openMiniMapPage()"></div>
+    <div class="mini-map-label">Mira Bhayandar — Pipeline Network</div>
+    <div class="mini-map-expand-hint">TAP TO EXPAND</div>
+  </div>
+</div>
+
+<!-- Map Overlay -->
+<div id="map-overlay" onclick="collapseMap()"></div>
+
+<!-- Expanded Map -->
+<div id="map-expanded">
+  <div class="map-expanded-header">
+    <div>
+      <div class="map-expanded-title">Pipeline Network Map — Mira Bhayandar to Thane</div>
+      <div style="font-size:11px;color:var(--text-dim);font-family:var(--font-mono);margin-top:4px;">MBMC Distribution Network · 48.7 km · 1000mm Diameter · Commissioned 2024</div>
+    </div>
+    <div class="map-close-btn" onclick="collapseMap()">✕</div>
+  </div>
+  <div class="map-expanded-body">
+    <canvas id="expanded-map-canvas" style="width:100%;height:100%;display:block;"></canvas>
+    
+    <!-- Leak popup -->
+    <div class="map-alert-popup leak" id="leak-popup" style="top:42%;left:38%;">
+      <h5>⚠ Leakage Detected</h5>
+      <p>Sector: Mira Road East Junction<br>Sensor: P-003 · Pressure Drop: 1.8 bar<br>Flow Anomaly: +34% deviation</p>
+    </div>
+
+    <!-- Inspection popup -->
+    <div class="map-alert-popup inspect" id="inspect-popup" style="top:62%;left:55%;">
+      <h5>🔧 Inspection Required</h5>
+      <p>Sector: Bhayander Bridge Crossing<br>Issue: Micro-crack detected (fatigue)<br>Priority: High · Age: 18 yrs</p>
+    </div>
+
+    <div class="map-legend">
+      <h4>Legend</h4>
+      <div class="legend-item"><div class="legend-line" style="background:var(--pipe-normal);"></div> Normal Operation</div>
+      <div class="legend-item"><div class="legend-line" style="background:var(--pipe-leak);"></div> Leakage Detected</div>
+      <div class="legend-item"><div class="legend-line" style="background:var(--pipe-warn);"></div> Inspection Required</div>
+      <div class="legend-item"><div class="legend-line" style="background:#888;border:1px dashed #888;height:2px;"></div> Secondary Network</div>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+    <a href="index.html" class="logo">
+    <img src="logo.png" alt="HydraSense" style="height:70px;width:auto; transform: translateY(20px);">
+  </a>
+  <a href="index.html" 
+   style="
+     position:absolute;
+     left:680px;
+     top:26px;
+     color:#ffffff;
+     text-decoration:none;
+     font-size:14px;
+     font-family:Arial, sans-serif;
+   ">
+    HOME
+</a>
+  
+ 
+            
+  <div class="header-status">
+    <span class="live-time" id="live-time">--:--:-- IST</span>
+    <div class="status-pill online"><div class="status-dot green"></div>12 Sensors Online</div>
+    <div class="status-pill alert" id="alert-pill"><div class="status-dot red"></div>1 Critical Alert</div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-label">Live Operations · Mira Bhayandar Municipal Network</div>
+  <h1>Real-Time Pipeline<br><em>Intelligence</em> Dashboard</h1>
+  <p class="hero-sub">MMRDA Surya Regional Water Supply — 218 MLD distribution network across Mira Bhayandar, monitored by HydraSense IoT infrastructure.</p>
+  <div class="hero-stats">
+    <div class="hero-stat-item">
+      <div class="hero-stat-val" id="stat-flow">218<span class="unit">MLD</span></div>
+      <div class="hero-stat-label">Design Flow</div>
+    </div>
+    <div class="hero-stat-item">
+      <div class="hero-stat-val">48.7<span class="unit">km</span></div>
+      <div class="hero-stat-label">Pipeline Length</div>
+    </div>
+    <div class="hero-stat-item">
+      <div class="hero-stat-val" id="stat-efficiency">97.3<span class="unit">%</span></div>
+      <div class="hero-stat-label">Network Efficiency</div>
+    </div>
+    <div class="hero-stat-item">
+      <div class="hero-stat-val">12<span class="unit">nodes</span></div>
+      <div class="hero-stat-label">Active Sensors</div>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<main class="dashboard">
+
+  <!-- Alert Banner -->
+  <div class="alert-banner" id="alert-banner">
+    <div class="alert-banner-left">
+      <div class="alert-icon">⚠</div>
+      <div class="alert-text">
+        <h3>Leakage Detected — Mira Road East Junction (Sector P-003)</h3>
+        <p>Pressure drop: 1.8 bar below threshold · Flow deviation: +34% · Detected 4 mins ago · GPS: 19.2812°N, 72.8726°E</p>
+      </div>
+    </div>
+    <div class="alert-tag">CRITICAL</div>
+  </div>
+
+  <!-- Sensor Cards -->
+  <div>
+    <div class="section-header">
+      <h2>Sensor Network</h2>
+      <div class="section-divider"></div>
+      <div class="section-badge">Live · Updates every 2s</div>
+    </div>
+    <div class="sensor-grid" id="sensor-grid">
+      <!-- Injected by JS -->
+    </div>
+  </div>
+
+  
+
+  <!-- Charts Row -->
+  <div class="charts-row">
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <div>
+          <div class="chart-card-title">Flow Rate — Main Trunk (P-001)</div>
+          <div class="chart-card-sub">Last 60 seconds · m³/h</div>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="flow-chart" style="width:100%;height:100%;"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <div>
+          <div class="chart-card-title">Pressure Distribution — All Zones</div>
+          <div class="chart-card-sub">Current values · bar</div>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="pressure-chart" style="width:100%;height:100%;"></canvas>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Data Table -->
+  <div class="data-table-container">
+    <div class="data-table-header">
+      <div>
+        <div style="font-size:16px;font-weight:700;font-family:var(--font-display);">All Sensor Nodes</div>
+        <div style="font-size:11px;color:var(--text-dim);font-family:var(--font-mono);margin-top:3px;">12 active · 1 critical · 1 warning · 10 nominal</div>
+      </div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Sensor ID</th>
+            <th>Location</th>
+            <th>Flow (m³/h)</th>
+            <th>Pressure (bar)</th>
+            <th>Temperature (°C)</th>
+            <th>Vibration</th>
+            <th>Valve</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="sensor-table-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div>HydraSense Pipeline Intelligence · MBMC Network · Mira Bhayandar, Maharashtra</div>
+  <div id="footer-time">Last sync: --:--:--</div>
+</footer>
+
+<script>
+    function openMiniMapPage() {
+  window.location.href = "minimap.html";
+}
+// ============================================================
+// SENSOR DATA ENGINE
+// ============================================================
+
+const SENSORS = [
+  { id:'FS-001', name:'Flow Sensor', icon:'〜', loc:'Intake — Surya WTP', type:'flow', base:185, min:160, max:220, unit:'m³/h', pipeBar:0.85, status:'safe', color:'#3b82f6' },
+  { id:'VS-001', name:'Valve Sensor', icon:'⊙', loc:'Main Control Valve', type:'valve', base:92, min:85, max:100, unit:'%', pipeBar:0.92, status:'safe', color:'#8b5cf6' },
+  { id:'TS-001', name:'Temp Sensor', icon:'◈', loc:'Pump House 1 — Mira Road', type:'temp', base:28.4, min:24, max:35, unit:'°C', pipeBar:0.55, status:'safe', color:'#f97316' },
+  { id:'VB-001', name:'Vibration Sensor', icon:'≋', loc:'Bridge Crossing — Bhayander', type:'vib', base:3.2, min:1, max:8, unit:'mm/s', pipeBar:0.4, status:'warn', color:'#eab308' },
+  { id:'HUB-01', name:'Central IoT Hub', icon:'◉', loc:'Master Control — MBMC HQ', type:'hub', base:99.8, min:98, max:100, unit:'%', pipeBar:0.998, status:'safe', color:'#22c55e' },
+  { id:'PS-001', name:'Pressure (DS)', icon:'▣', loc:'Downstream — P-003', type:'pressure', base:2.1, min:0.5, max:6, unit:'bar', pipeBar:0.35, status:'critical', color:'#e8352a' },
+];
+
+const LOCATIONS = [
+  'Intake — Surya WTP',
+  'Pump House 1 — Mira Road',
+  'P-001 — NH-8 Junction',
+  'P-002 — Mira Road East',
+  'P-003 — Mira Road East Junction',
+  'P-004 — Bhayander Bridge',
+  'P-005 — Central Mira Rd',
+  'P-006 — Bhayander West',
+  'P-007 — MBMC Node 7',
+  'P-008 — Kashimira',
+  'P-009 — Bhayandar Stn',
+  'P-010 — Distribution End',
+];
+
+let sensorValues = {};
+let flowHistory = [];
+let tableData = [];
+
+function initValues() {
+  SENSORS.forEach(s => {
+    sensorValues[s.id] = s.base;
+  });
+  for(let i=0;i<60;i++) {
+    flowHistory.push(185 + (Math.random()-0.5)*30);
+  }
+  LOCATIONS.forEach((loc, i) => {
+    let isPipe3 = i===4;
+    let isBridge = i===5;
+    tableData.push({
+      id: `P-${String(i).padStart(3,'0')}`,
+      loc,
+      flow: 180 + Math.random()*30,
+      pressure: isPipe3 ? 2.1 : 3.2 + Math.random()*1.5,
+      temp: 26 + Math.random()*8,
+      vib: isBridge ? 3.2 + Math.random()*2 : 1.0 + Math.random()*1.5,
+      valve: 88 + Math.random()*12,
+      status: isPipe3 ? 'leak' : isBridge ? 'inspect' : 'safe',
+    });
+  });
+}
+
+function fluctuate(val, min, max, spread=0.03) {
+  let v = val + (Math.random()-0.5)*spread*(max-min);
+  return Math.max(min, Math.min(max, v));
+}
+
+function updateValues() {
+  SENSORS.forEach(s => {
+    sensorValues[s.id] = fluctuate(sensorValues[s.id], s.min, s.max);
+  });
+  flowHistory.push(fluctuate(flowHistory[flowHistory.length-1], 140, 230, 0.05));
+  if(flowHistory.length > 60) flowHistory.shift();
+
+  tableData.forEach((row,i) => {
+    row.flow = fluctuate(row.flow, 150, 220, 0.02);
+    row.pressure = fluctuate(row.pressure, 0.5, 6.5, 0.02);
+    row.temp = fluctuate(row.temp, 22, 40, 0.01);
+    row.vib = fluctuate(row.vib, 0.5, 8, 0.03);
+    row.valve = fluctuate(row.valve, 85, 100, 0.01);
+  });
+}
+
+// ============================================================
+// SENSOR CARDS
+// ============================================================
+
+function renderSensorCards() {
+  const grid = document.getElementById('sensor-grid');
+  grid.innerHTML = '';
+  SENSORS.forEach(s => {
+    const val = sensorValues[s.id];
+    const pct = ((val - s.min) / (s.max - s.min) * 100).toFixed(0);
+    const isAlert = s.status === 'critical';
+    const isWarn = s.status === 'warn';
+    const valClass = isAlert ? 'alert-val' : isWarn ? 'warn-val' : 'good-val';
+    const badgeClass = isAlert ? 'critical' : isWarn ? 'warning' : 'ok';
+    const badgeText = isAlert ? '⚠ Critical' : isWarn ? '⚡ Warning' : '✓ Nominal';
+    const delta = (Math.random()-0.5)*2;
+    const deltaClass = isAlert ? 'up' : delta > 0 ? 'up' : 'down';
+    const deltaStr = (delta > 0 ? '▲' : '▼') + Math.abs(delta).toFixed(2);
+
+    const card = document.createElement('div');
+    card.className = `sensor-card ${isAlert?'alert-state':''} ${isWarn?'warn-state':''}`;
+    card.style.setProperty('--sensor-color', s.color);
+    card.innerHTML = `
+      <div class="sensor-top">
+        <div class="sensor-icon">${s.icon}</div>
+        <div class="sensor-id-tag">${s.id}</div>
+      </div>
+      <div class="sensor-name">${s.name}</div>
+      <div class="sensor-value ${valClass}">${val.toFixed(s.type==='pressure'?1:s.type==='temp'?1:0)}<span class="sensor-unit">${s.unit}</span></div>
+      <div style="font-size:10px;color:var(--text-dim);font-family:var(--font-mono);margin-top:4px;">${s.loc}</div>
+      <div class="sensor-bar-wrap"><div class="sensor-bar" style="width:${pct}%;"></div></div>
+      <div class="sensor-footer">
+        <div class="sensor-status-badge ${badgeClass}">${badgeText}</div>
+        <div class="sensor-delta ${deltaClass}">${deltaStr} ${s.unit}</div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// ============================================================
+// TABLE
+// ============================================================
+
+function renderTable() {
+  const tbody = document.getElementById('sensor-table-body');
+  tbody.innerHTML = '';
+  tableData.forEach(row => {
+    const rowClass = row.status==='leak'?'row-alert':row.status==='inspect'?'row-warn':'';
+    const badgeClass = row.status==='leak'?'leak':row.status==='inspect'?'inspect':'safe';
+    const badgeText = row.status==='leak'?'⚠ Leakage':row.status==='inspect'?'🔧 Inspect':'✓ Safe';
+    const presClass = row.status==='leak'?'alert':'';
+    const vibClass = row.status==='inspect'?'warn':'';
+    tbody.innerHTML += `
+      <tr class="${rowClass}">
+        <td class="td-sensor-id">${row.id}</td>
+        <td class="td-location">${row.loc}</td>
+        <td class="td-value">${row.flow.toFixed(1)}</td>
+        <td class="td-value ${presClass}">${row.pressure.toFixed(2)}</td>
+        <td class="td-value">${row.temp.toFixed(1)}</td>
+        <td class="td-value ${vibClass}">${row.vib.toFixed(2)}</td>
+        <td class="td-value">${row.valve.toFixed(1)}%</td>
+        <td><span class="td-status-badge ${badgeClass}"><span class="td-dot"></span>${badgeText}</span></td>
+      </tr>
+    `;
+  });
+}
+
+// ============================================================
+// PIPELINE SCHEMATIC SVG
+// ============================================================
+
+const NODES = [
+  { id:'SRC', label:'Surya\nWTP', x:60, y:110, type:'source' },
+  { id:'PH1', label:'Pump\nHouse 1', x:175, y:110, type:'pump' },
+  { id:'JN1', label:'NH-8\nJct', x:290, y:110, type:'junction' },
+  { id:'MR1', label:'Mira Rd\nEast', x:390, y:80, type:'normal' },
+  { id:'MR2', label:'P-003\nLEAK', x:470, y:50, type:'leak' },
+  { id:'MR3', label:'Bhayander\nBridge', x:540, y:110, type:'warn' },
+  { id:'JN2', label:'Central\nMira', x:620, y:140, type:'junction' },
+  { id:'BH1', label:'Bhayander\nWest', x:700, y:100, type:'normal' },
+  { id:'DST', label:'Distribution\nEnd', x:820, y:110, type:'dest' },
+];
+
+const PIPE_SEGS = [
+  { from:'SRC', to:'PH1', status:'normal' },
+  { from:'PH1', to:'JN1', status:'normal' },
+  { from:'JN1', to:'MR1', status:'normal' },
+  { from:'MR1', to:'MR2', status:'leak' },
+  { from:'MR2', to:'MR3', status:'leak' },
+  { from:'MR3', to:'JN2', status:'warn' },
+  { from:'JN2', to:'BH1', status:'normal' },
+  { from:'BH1', to:'DST', status:'normal' },
+  { from:'JN1', to:'JN2', status:'normal' }, // bypass
+];
+
+function drawPipelineSchematic() {
+  const svg = document.getElementById('pipeline-schematic');
+  svg.innerHTML = '';
+
+  const nodeMap = {};
+  NODES.forEach(n => nodeMap[n.id] = n);
+
+  // Defs
+  const defs = document.createElementNS('http://www.w3.org/2000/svg','defs');
+  defs.innerHTML = `
+    <filter id="glow-red"><feGaussianBlur stdDeviation="3" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-yellow"><feGaussianBlur stdDeviation="2" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-blue"><feGaussianBlur stdDeviation="2" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <linearGradient id="flow-anim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.2"/>
+      <stop offset="50%" stop-color="#3b82f6" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.2"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="6" markerHeight="6" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#3b82f6" opacity="0.6"/>
+    </marker>
+  `;
+  svg.appendChild(defs);
+
+  // Draw pipes
+  PIPE_SEGS.forEach((seg,i) => {
+    const from = nodeMap[seg.from];
+    const to = nodeMap[seg.to];
+    const color = seg.status==='leak'?'#e8352a':seg.status==='warn'?'#eab308':'#3b82f6';
+    const filter = seg.status==='leak'?'url(#glow-red)':seg.status==='warn'?'url(#glow-yellow)':'url(#glow-blue)';
+    
+    // Outer shadow pipe
+    const shadow = document.createElementNS('http://www.w3.org/2000/svg','line');
+    shadow.setAttribute('x1',from.x); shadow.setAttribute('y1',from.y);
+    shadow.setAttribute('x2',to.x); shadow.setAttribute('y2',to.y);
+    shadow.setAttribute('stroke', color);
+    shadow.setAttribute('stroke-width','14');
+    shadow.setAttribute('stroke-opacity','0.08');
+    shadow.setAttribute('stroke-linecap','round');
+    svg.appendChild(shadow);
+
+    // Main pipe body
+    const pipe = document.createElementNS('http://www.w3.org/2000/svg','line');
+    pipe.setAttribute('x1',from.x); pipe.setAttribute('y1',from.y);
+    pipe.setAttribute('x2',to.x); pipe.setAttribute('y2',to.y);
+    pipe.setAttribute('stroke', color);
+    pipe.setAttribute('stroke-width','6');
+    pipe.setAttribute('stroke-linecap','round');
+    if(seg.status==='leak') pipe.setAttribute('filter','url(#glow-red)');
+    svg.appendChild(pipe);
+
+    // Pipe highlight (3D effect)
+    const highlight = document.createElementNS('http://www.w3.org/2000/svg','line');
+    highlight.setAttribute('x1',from.x); highlight.setAttribute('y1',from.y-2);
+    highlight.setAttribute('x2',to.x); highlight.setAttribute('y2',to.y-2);
+    highlight.setAttribute('stroke','rgba(255,255,255,0.15)');
+    highlight.setAttribute('stroke-width','2');
+    highlight.setAttribute('stroke-linecap','round');
+    svg.appendChild(highlight);
+
+    // Animated flow dot for normal pipes
+    if(seg.status==='normal') {
+      const animG = document.createElementNS('http://www.w3.org/2000/svg','circle');
+      animG.setAttribute('r','3');
+      animG.setAttribute('fill','rgba(255,255,255,0.7)');
+      const anim = document.createElementNS('http://www.w3.org/2000/svg','animateMotion');
+      anim.setAttribute('dur', (1.5+i*0.3)+'s');
+      anim.setAttribute('repeatCount','indefinite');
+      const mpath = document.createElementNS('http://www.w3.org/2000/svg','mpath');
+      const pathEl = document.createElementNS('http://www.w3.org/2000/svg','path');
+      pathEl.setAttribute('d',`M${from.x},${from.y} L${to.x},${to.y}`);
+      pathEl.setAttribute('id','p'+i);
+      svg.appendChild(pathEl);
+      mpath.setAttributeNS('http://www.w3.org/1999/xlink','href','#p'+i);
+      anim.appendChild(mpath);
+      animG.appendChild(anim);
+      svg.appendChild(animG);
+    }
+
+    // Leak drip animation
+    if(seg.status==='leak') {
+      const midX = (from.x+to.x)/2;
+      const midY = (from.y+to.y)/2;
+      for(let d=0;d<3;d++) {
+        const drip = document.createElementNS('http://www.w3.org/2000/svg','circle');
+        drip.setAttribute('cx', midX + (d-1)*8);
+        drip.setAttribute('cy', midY);
+        drip.setAttribute('r','3');
+        drip.setAttribute('fill','#e8352a');
+        drip.innerHTML = `<animate attributeName="cy" values="${midY};${midY+30}" dur="${0.8+d*0.3}s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.8;0" dur="${0.8+d*0.3}s" repeatCount="indefinite"/>
+          <animate attributeName="r" values="3;1" dur="${0.8+d*0.3}s" repeatCount="indefinite"/>`;
+        svg.appendChild(drip);
+      }
+    }
+  });
+
+  // Draw nodes
+  NODES.forEach(n => {
+    const isLeak = n.type==='leak';
+    const isWarn = n.type==='warn';
+    const isSource = n.type==='source';
+    const isDest = n.type==='dest';
+    const isPump = n.type==='pump';
+
+    const nodeColor = isLeak?'#e8352a':isWarn?'#eab308':isSource||isDest?'#22c55e':isPump?'#a855f7':'#3b82f6';
+    const ringColor = isLeak?'rgba(232,53,42,0.3)':isWarn?'rgba(234,179,8,0.3)':'rgba(59,130,246,0.2)';
+
+    // Outer ring
+    const ring = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    ring.setAttribute('cx',n.x); ring.setAttribute('cy',n.y); ring.setAttribute('r','18');
+    ring.setAttribute('fill',ringColor); ring.setAttribute('stroke',nodeColor); ring.setAttribute('stroke-width','1');
+    if(isLeak) ring.innerHTML = '<animate attributeName="r" values="18;24;18" dur="1.5s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.8;0.2;0.8" dur="1.5s" repeatCount="indefinite"/>';
+    svg.appendChild(ring);
+
+    // Main circle
+    const circle = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    circle.setAttribute('cx',n.x); circle.setAttribute('cy',n.y); circle.setAttribute('r','10');
+    circle.setAttribute('fill', isLeak?'#e8352a':isWarn?'rgba(234,179,8,0.2)':'rgba(59,130,246,0.15)');
+    circle.setAttribute('stroke',nodeColor); circle.setAttribute('stroke-width','2');
+    svg.appendChild(circle);
+
+    // Icon
+    const icon = document.createElementNS('http://www.w3.org/2000/svg','text');
+    icon.setAttribute('x',n.x); icon.setAttribute('y',n.y+4);
+    icon.setAttribute('text-anchor','middle'); icon.setAttribute('font-size','9');
+    icon.setAttribute('fill',nodeColor);
+    icon.textContent = isLeak?'!':isWarn?'⚙':isPump?'P':isSource?'S':isDest?'D':'•';
+    svg.appendChild(icon);
+
+    // Labels
+    n.label.split('\n').forEach((line,li) => {
+      const lbl = document.createElementNS('http://www.w3.org/2000/svg','text');
+      lbl.setAttribute('x',n.x); lbl.setAttribute('y',n.y+32+(li*13));
+      lbl.setAttribute('text-anchor','middle'); lbl.setAttribute('font-size','9');
+      lbl.setAttribute('fill', isLeak?'#e8352a':isWarn?'#eab308':'#888898');
+      lbl.setAttribute('font-family','JetBrains Mono, monospace');
+      lbl.textContent = line;
+      svg.appendChild(lbl);
+    });
+  });
+}
+
+// ============================================================
+// MINI MAP CANVAS
+// ============================================================
+
+function drawMap(canvasId, isExpanded=false) {
+  const canvas = document.getElementById(canvasId);
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  // Background terrain
+  const grad = ctx.createLinearGradient(0,0,W,H);
+  grad.addColorStop(0,'#1a2a1a');
+  grad.addColorStop(0.4,'#1e2b1c');
+  grad.addColorStop(0.7,'#182018');
+  grad.addColorStop(1,'#141c14');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0,0,W,H);
+
+  // Grid
+  ctx.strokeStyle='rgba(255,255,255,0.03)'; ctx.lineWidth=0.5;
+  for(let x=0;x<W;x+=20){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=20){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  const scale = isExpanded?2.8:1;
+  const ox = isExpanded?40:0, oy = isExpanded?20:0;
+
+  // Roads (subtle)
+  ctx.strokeStyle='rgba(255,255,255,0.06)'; ctx.lineWidth=isExpanded?2:1;
+  ctx.setLineDash([4,8]);
+  // NH-8 (roughly vertical through map)
+  ctx.beginPath(); ctx.moveTo(ox+W*0.45/scale, oy+0); ctx.lineTo(ox+W*0.45/scale, oy+H); ctx.stroke();
+  // Mira Road East road
+  ctx.beginPath(); ctx.moveTo(ox, oy+H*0.4/scale); ctx.lineTo(ox+W, oy+H*0.4/scale); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Water bodies (Vasai Creek, mangroves)
+  ctx.fillStyle='rgba(59,130,246,0.12)';
+  ctx.beginPath();
+  ctx.ellipse(ox+W*0.1/scale, oy+H*0.15/scale, W*0.25/scale, H*0.06/scale, -0.2, 0, Math.PI*2);
+  ctx.fill();
+  
+  // Creek dividing Mumbai/Mira
+  ctx.fillStyle='rgba(59,130,246,0.1)';
+  ctx.beginPath();
+  ctx.ellipse(ox+W*0.5/scale, oy+H*0.9/scale, W*0.35/scale, H*0.04/scale, 0.1, 0, Math.PI*2);
+  ctx.fill();
+
+  // Pipeline path coordinates (Mira Bhayandar to Thane area)
+  // Surya Dam → Mira Road → Bhayander → endpoint near Thane border
+  const pipeline = [
+    [0.05, 0.15], // Surya WTP
+    [0.15, 0.22], // Entry point
+    [0.25, 0.35], // Pump House 1
+    [0.35, 0.42], // NH-8 Junction
+    [0.45, 0.38], // Mira Road East
+    [0.52, 0.30], // P-003 LEAK
+    [0.58, 0.40], // Bhayander bridge WARN
+    [0.65, 0.52], // Central
+    [0.73, 0.45], // Bhayander West
+    [0.82, 0.50], // Bhayander Stn area
+    [0.90, 0.56], // Kashimira
+    [0.96, 0.62], // Distribution end near Thane
+  ];
+
+  const pts = pipeline.map(([px,py]) => [ox+px*W/scale, oy+py*H/scale]);
+
+  // Pipeline glow
+  for(let i=0;i<pts.length-1;i++) {
+    const isPipeLeak = i>=4 && i<=5;
+    const isPipeWarn = i===6;
+    const color = isPipeLeak?'#e8352a':isPipeWarn?'#eab308':'#4a9eff';
+    
+    // Outer glow
+    ctx.beginPath(); ctx.moveTo(pts[i][0],pts[i][1]); ctx.lineTo(pts[i+1][0],pts[i+1][1]);
+    ctx.strokeStyle=color.replace('#','rgba(').replace(')',',0.15)');
+    // Simplified glow
+    ctx.strokeStyle = isPipeLeak?'rgba(232,53,42,0.2)':isPipeWarn?'rgba(234,179,8,0.2)':'rgba(74,158,255,0.12)';
+    ctx.lineWidth = isExpanded?18:10;
+    ctx.lineCap='round';
+    ctx.stroke();
+
+    // Pipe shadow (3D)
+    ctx.beginPath(); ctx.moveTo(pts[i][0],pts[i][1]+1.5); ctx.lineTo(pts[i+1][0],pts[i+1][1]+1.5);
+    ctx.strokeStyle='rgba(0,0,0,0.5)';
+    ctx.lineWidth = isExpanded?7:4;
+    ctx.stroke();
+
+    // Main pipe
+    ctx.beginPath(); ctx.moveTo(pts[i][0],pts[i][1]); ctx.lineTo(pts[i+1][0],pts[i+1][1]);
+    ctx.strokeStyle = isPipeLeak?'#e8352a':isPipeWarn?'#eab308':'#4a9eff';
+    ctx.lineWidth = isExpanded?6:3.5;
+    ctx.stroke();
+
+    // Highlight
+    ctx.beginPath(); ctx.moveTo(pts[i][0],pts[i][1]-1); ctx.lineTo(pts[i+1][0],pts[i+1][1]-1);
+    ctx.strokeStyle='rgba(255,255,255,0.2)';
+    ctx.lineWidth = isExpanded?1.5:1;
+    ctx.stroke();
+  }
+
+  // Nodes
+  pts.forEach(([x,y],i) => {
+    const isLeak = i>=4 && i<=5;
+    const isWarn = i===6;
+    const isStart = i===0;
+    const isEnd = i===pts.length-1;
+    const color = isLeak?'#e8352a':isWarn?'#eab308':isStart||isEnd?'#22c55e':'#4a9eff';
+    const r = isExpanded?8:4.5;
+
+    if(isLeak) {
+      ctx.beginPath(); ctx.arc(x,y,r*2,0,Math.PI*2);
+      ctx.fillStyle='rgba(232,53,42,0.15)'; ctx.fill();
+    }
+    
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fillStyle = isLeak?'#e8352a':isWarn?'#eab308':'rgba(10,10,11,0.9)';
+    ctx.fill();
+    ctx.strokeStyle=color; ctx.lineWidth=isExpanded?2:1.5;
+    ctx.stroke();
+
+    if(isExpanded) {
+      // Labels
+      const names = ['Surya WTP','Entry','Pump H1','NH-8','Mira E','LEAK ⚠','Bridge 🔧','Central','Bhayander','Stn Area','Kashimira','Thane End'];
+      ctx.fillStyle=color;
+      ctx.font=`${isLeak||isWarn?600:400} 9px JetBrains Mono`;
+      ctx.fillText(names[i]||'', x+r+4, y+3);
+    }
+  });
+
+  // Leak marker (large)
+  if(isExpanded && pts[5]) {
+    const [lx,ly] = pts[5];
+    ctx.beginPath(); ctx.arc(lx,ly,20,0,Math.PI*2);
+    ctx.strokeStyle='rgba(232,53,42,0.6)'; ctx.lineWidth=1.5;
+    ctx.setLineDash([3,3]); ctx.stroke(); ctx.setLineDash([]);
+    // Pulse ring drawn in animation
+  }
+
+  // Labels for mini map
+  if(!isExpanded) {
+    ctx.fillStyle='rgba(255,255,255,0.3)';
+    ctx.font='7px JetBrains Mono';
+    ctx.fillText('Mira Bhayandar', pts[3][0]-15, pts[3][1]+10);
+  }
+}
+
+// Expanded map canvas resize
+function setupExpandedCanvas() {
+  const canvas = document.getElementById('expanded-map-canvas');
+  const container = canvas.parentElement;
+  canvas.width = container.clientWidth;
+  canvas.height = container.clientHeight;
+  drawMap('expanded-map-canvas', true);
+}
+
+// ============================================================
+// FLOW CHART
+// ============================================================
+
+function drawFlowChart() {
+  const canvas = document.getElementById('flow-chart');
+  if(!canvas) return;
+  const wrap = canvas.parentElement;
+  canvas.width = wrap.clientWidth;
+  canvas.height = wrap.clientHeight;
+  const ctx = canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height;
+  const data = flowHistory;
+  const min=Math.min(...data)-10, max=Math.max(...data)+10;
+  const range=max-min;
+
+  ctx.clearRect(0,0,W,H);
+
+  // Grid lines
+  ctx.strokeStyle='rgba(255,255,255,0.04)'; ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const y=H-(i/4)*H;
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,0.2)'; ctx.font='9px JetBrains Mono';
+    ctx.fillText((min+i/4*range).toFixed(0),2,y-3);
+  }
+
+  // Area gradient
+  const areaGrad = ctx.createLinearGradient(0,0,0,H);
+  areaGrad.addColorStop(0,'rgba(59,130,246,0.25)');
+  areaGrad.addColorStop(1,'rgba(59,130,246,0)');
+
+  ctx.beginPath();
+  data.forEach((v,i)=>{
+    const x=i/data.length*W;
+    const y=H-(v-min)/range*H;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath();
+  ctx.fillStyle=areaGrad; ctx.fill();
+
+  // Line
+  ctx.beginPath(); ctx.strokeStyle='#3b82f6'; ctx.lineWidth=2;
+  data.forEach((v,i)=>{
+    const x=i/data.length*W;
+    const y=H-(v-min)/range*H;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+
+  // Latest dot
+  const lastX=(data.length-1)/data.length*W;
+  const lastY=H-(data[data.length-1]-min)/range*H;
+  ctx.beginPath(); ctx.arc(lastX,lastY,4,0,Math.PI*2);
+  ctx.fillStyle='#3b82f6'; ctx.fill();
+}
+
+// ============================================================
+// PRESSURE BAR CHART
+// ============================================================
+
+function drawPressureChart() {
+  const canvas = document.getElementById('pressure-chart');
+  if(!canvas) return;
+  const wrap = canvas.parentElement;
+  canvas.width = wrap.clientWidth;
+  canvas.height = wrap.clientHeight;
+  const ctx = canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height;
+  
+  const zones = [
+    {name:'Surya', val: 5.2+Math.random()*0.3, max:7, color:'#3b82f6'},
+    {name:'PH1', val: 4.8+Math.random()*0.3, max:7, color:'#8b5cf6'},
+    {name:'Mira E', val: 3.6+Math.random()*0.2, max:7, color:'#3b82f6'},
+    {name:'P-003', val: 2.1+Math.random()*0.3, max:7, color:'#e8352a'},
+    {name:'Bridge', val: 3.2+Math.random()*0.2, max:7, color:'#eab308'},
+    {name:'Dist', val: 2.8+Math.random()*0.2, max:7, color:'#3b82f6'},
+  ];
+
+  ctx.clearRect(0,0,W,H);
+  const barW = W/zones.length - 12;
+  const maxVal = 7;
+
+  zones.forEach((z,i)=>{
+    const x = i*(W/zones.length)+10;
+    const barH = (z.val/maxVal)*(H-30);
+    const y = H-30-barH;
+
+    // Bar background
+    ctx.fillStyle='rgba(255,255,255,0.03)';
+    ctx.roundRect(x,30,barW,H-60,4); ctx.fill();
+
+    // Bar
+    const barGrad = ctx.createLinearGradient(0,y+barH,0,y);
+    barGrad.addColorStop(0,z.color+'33');
+    barGrad.addColorStop(1,z.color);
+    ctx.fillStyle=barGrad;
+    ctx.roundRect(x,y,barW,barH,4); ctx.fill();
+
+    // Value
+    ctx.fillStyle='rgba(255,255,255,0.8)'; ctx.font='bold 10px JetBrains Mono';
+    ctx.textAlign='center';
+    ctx.fillText(z.val.toFixed(1), x+barW/2, y-5);
+
+    // Label
+    ctx.fillStyle='rgba(255,255,255,0.3)'; ctx.font='8px JetBrains Mono';
+    ctx.fillText(z.name, x+barW/2, H-15);
+    ctx.textAlign='left';
+  });
+}
+
+// ============================================================
+// MAP EXPAND/COLLAPSE
+// ============================================================
+
+function expandMap() {
+  document.getElementById('map-expanded').classList.add('active');
+  document.getElementById('map-overlay').classList.add('active');
+  setTimeout(()=>{
+    setupExpandedCanvas();
+  },50);
+}
+
+function collapseMap() {
+  document.getElementById('map-expanded').classList.remove('active');
+  document.getElementById('map-overlay').classList.remove('active');
+}
+
+// ============================================================
+// PIPELINE VIEW
+// ============================================================
+
+let currentView = 'flow';
+function setPipeView(view) {
+  currentView = view;
+  document.querySelectorAll('.pipe-ctrl-btn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  drawPipelineSchematic();
+}
+
+// ============================================================
+// LIVE TIME
+// ============================================================
+
+function updateTime() {
+  const now = new Date();
+  const ts = now.toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false});
+  document.getElementById('live-time').textContent = ts + ' IST';
+  document.getElementById('footer-time').textContent = 'Last sync: '+ts;
+}
+
+// ============================================================
+// INIT & LOOP
+// ============================================================
+
+initValues();
+
+window.addEventListener('load', ()=>{
+  renderSensorCards();
+  renderTable();
+  drawPipelineSchematic();
+  drawFlowChart();
+  drawPressureChart();
+  drawMap('mini-map-canvas', false);
+  updateTime();
+});
+
+window.addEventListener('resize', ()=>{
+  drawFlowChart();
+  drawPressureChart();
+  if(document.getElementById('map-expanded').classList.contains('active')) {
+    setupExpandedCanvas();
+  }
+});
+
+// Refresh loop
+setInterval(()=>{
+  updateValues();
+  renderSensorCards();
+  renderTable();
+  drawFlowChart();
+  drawPressureChart();
+  updateTime();
+}, 2000);
+
+// Redraw mini map slightly slower
+setInterval(()=>{
+  drawMap('mini-map-canvas', false);
+}, 5000);
+</script>
+<script>
+const box = document.querySelector('.map-layers');
+
+let isDragging = false, offsetX, offsetY;
+
+box.addEventListener('mousedown', (e) => {
+  isDragging = true;
+  offsetX = e.clientX - box.offsetLeft;
+  offsetY = e.clientY - box.offsetTop;
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (isDragging) {
+    box.style.left = (e.clientX - offsetX) + 'px';
+    box.style.top = (e.clientY - offsetY) + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  isDragging = false;
+});
+</script>
+</body>
+</html>

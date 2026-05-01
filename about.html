@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About — HydraSense</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f0e;
+    --bg2: #111714;
+    --bg3: #161e1b;
+    --border: rgba(255,255,255,0.07);
+    --border-bright: rgba(255,255,255,0.13);
+    --accent: #22c55e;
+    --accent-dim: rgba(34,197,94,0.08);
+    --red: #e8352a;
+    --yellow: #eab308;
+    --blue: #3b82f6;
+    --text: #e4e8e5;
+    --text2: #7a8f87;
+    --text3: #3d5048;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'Space Grotesk', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  /* HEADER */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,15,14,0.9);
+    backdrop-filter: blur(16px);
+    border-bottom: none;
+    padding: 0 40px;
+    height: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .logo {
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .logo-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  nav { display: flex; gap: 4px; }
+  nav a {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text2);
+    padding: 5px 12px;
+    border-radius: 5px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: all 0.15s;
+  }
+  nav a:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+  nav a.active { color: var(--accent); background: var(--accent-dim); }
+
+  /* PAGE LAYOUT */
+  .page {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 60px 40px 100px;
+  }
+
+  /* PAGE TITLE */
+  .page-title {
+    margin-bottom: 48px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .page-title h1 {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 8px;
+  }
+  .page-title p {
+    font-size: 14px;
+    color: var(--text2);
+  }
+
+  /* SECTION */
+  .section { margin-bottom: 48px; }
+  .section h2 {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: var(--text);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section h2::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .section p {
+    color: var(--text2);
+    font-size: 14px;
+    line-height: 1.75;
+    margin-bottom: 12px;
+    max-width: 720px;
+  }
+  .section p:last-child { margin-bottom: 0; }
+
+  /* STAT ROW */
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 48px;
+  }
+  .stat-cell {
+    background: var(--bg2);
+    padding: 20px 22px;
+  }
+  .stat-val {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .stat-val span { font-size: 12px; color: var(--text3); margin-left: 2px; }
+  .stat-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* FEATURE LIST */
+  .feature-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .feature-item {
+    background: var(--bg2);
+    padding: 18px 22px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    transition: background 0.15s;
+  }
+  .feature-item:hover { background: var(--bg3); }
+  .feature-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text3);
+    padding-top: 1px;
+    min-width: 24px;
+  }
+  .feature-content h3 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .feature-content p {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.65;
+    max-width: 640px;
+    margin: 0;
+  }
+
+  /* ALERT TABLE */
+  .alert-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    font-size: 13px;
+  }
+  .alert-table thead th {
+    background: var(--bg2);
+    padding: 12px 16px;
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 400;
+    border-bottom: 1px solid var(--border);
+  }
+  .alert-table tbody tr {
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+    transition: background 0.15s;
+  }
+  .alert-table tbody tr:last-child { border-bottom: none; }
+  .alert-table tbody tr:hover { background: var(--bg3); }
+  .alert-table tbody td {
+    padding: 14px 16px;
+    color: var(--text2);
+    vertical-align: top;
+  }
+  .alert-table tbody td:first-child { color: var(--text); font-weight: 500; }
+
+  .badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .badge-red    { background: rgba(232,53,42,0.1);  color: var(--red);    border: 1px solid rgba(232,53,42,0.2); }
+  .badge-yellow { background: rgba(234,179,8,0.08); color: var(--yellow); border: 1px solid rgba(234,179,8,0.2); }
+  .badge-green  { background: rgba(34,197,94,0.08); color: var(--accent); border: 1px solid rgba(34,197,94,0.2); }
+  .badge-blue   { background: rgba(59,130,246,0.08);color: var(--blue);   border: 1px solid rgba(59,130,246,0.2); }
+
+  /* BACK LINK */
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text2);
+    padding: 8px 14px;
+    border: 1px solid var(--border-bright);
+    border-radius: 6px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: all 0.15s;
+    margin-top: 16px;
+  }
+  .back-link:hover {
+    color: var(--text);
+    border-color: rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.03);
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 0.05em;
+  }
+
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
+
+  @media (max-width: 700px) {
+    header { padding: 0 20px; }
+    .page { padding: 40px 20px 80px; }
+    .stat-row { grid-template-columns: repeat(2, 1fr); }
+    footer { padding: 20px; flex-direction: column; gap: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="" class="logo">
+    <img src="logo.png" alt="HydraSense"
+     style="height:70px;width:auto; transform: translateY(20px);">
+  </a>
+  <nav style="transform: translateY(10px);">
+    <a href="index.html">Home</a>
+  </nav>
+</header>
+
+<div class="page">
+
+  <div class="page-title">
+    <h1>About HydraSense</h1>
+    <p>Pipeline Intelligence Dashboard — MBMC Water Distribution Network, Mira Bhayandar, Maharashtra</p>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-cell">
+      <div class="stat-val">218<span>MLD</span></div>
+      <div class="stat-label">Design Capacity</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-val">48.7<span>km</span></div>
+      <div class="stat-label">Pipeline Length</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-val">12<span>nodes</span></div>
+      <div class="stat-label">Active Sensors</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-val">2<span>sec</span></div>
+      <div class="stat-label">Refresh Rate</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Overview</h2>
+    <p>HydraSense is a real-time pipeline monitoring dashboard built for the Mira Bhayandar Municipal Corporation (MBMC). It connects to a network of IoT sensors deployed across the MMRDA Surya Regional Water Supply pipeline — from the Surya Water Treatment Plant intake to the distribution endpoints near Thane — and presents live telemetry in a single unified interface.</p>
+    <p>The platform is intended for use by MBMC operations engineers and field supervisors who need to monitor pipeline health, detect anomalies early, and coordinate rapid response to incidents such as leakages or structural issues.</p>
+  </div>
+
+  <div class="section">
+    <h2>What it does</h2>
+    <div class="feature-list">
+      <div class="feature-item">
+        <div class="feature-num">01</div>
+        <div class="feature-content">
+          <h3>Live Sensor Monitoring</h3>
+          <p>Reads flow rate (m³/h), pressure (bar), temperature (°C), vibration (mm/s), and valve position (%) from 12 IoT sensor nodes distributed across the pipeline. All values update every 2 seconds.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-num">02</div>
+        <div class="feature-content">
+          <h3>Anomaly & Leak Detection</h3>
+          <p>Automatically detects pressure drops, flow deviations, and vibration spikes. Alerts are classified as Critical, Warning, or Watch based on severity and surfaced immediately with GPS coordinates and sensor ID.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-num">03</div>
+        <div class="feature-content">
+          <h3>Geospatial Pipeline Map</h3>
+          <p>An interactive map showing the full Mira Bhayandar to Thane pipeline route. Each segment is color-coded by status — blue for normal, red for leakage, amber for inspection required. Supports mini-map and full-screen expanded views.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-num">04</div>
+        <div class="feature-content">
+          <h3>Live Charts</h3>
+          <p>A rolling 60-second flow rate graph and zone-wise pressure bar chart allow engineers to track trends over time. Charts re-render every 2 seconds alongside sensor data.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-num">05</div>
+        <div class="feature-content">
+          <h3>Sensor Data Table</h3>
+          <p>A full tabular view of all 12 sensor nodes showing every monitored parameter side by side. Rows are highlighted when a node enters a critical or warning state for quick identification.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>How it works</h2>
+    <p>Sensor nodes embedded at key pipeline junctions — pump houses, bridge crossings, NH-8 intersections, and distribution endpoints — broadcast readings over the MBMC IoT mesh network every 2 seconds. The Central IoT Hub (HUB-01) at MBMC headquarters aggregates all incoming telemetry and forwards it to the HydraSense data layer.</p>
+    <p>Each reading is checked against predefined thresholds and historical baselines. If a value exceeds the safe operating band — for example, a pressure drop beyond the zone minimum combined with a flow deviation over 15% — the system raises an alert, assigns it a severity level, and surfaces it on the dashboard immediately. The alert includes the GPS location of the affected sensor, the magnitude of the deviation, and the time of detection.</p>
+    <p>The frontend dashboard renders all data client-side without page refreshes, using a 2-second polling loop that updates sensor cards, charts, the pipeline schematic, and the map simultaneously.</p>
+  </div>
+
+  <div class="section">
+    <h2>Alert types</h2>
+    <table class="alert-table">
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Severity</th>
+          <th>Trigger condition</th>
+          <th>Action required</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Leakage Detected</td>
+          <td><span class="badge badge-red">Critical</span></td>
+          <td>Pressure drop below zone minimum + flow deviation &gt;15%</td>
+          <td>Immediate field dispatch. GPS and sensor ID logged.</td>
+        </tr>
+        <tr>
+          <td>Inspection Required</td>
+          <td><span class="badge badge-yellow">Warning</span></td>
+          <td>Vibration reading above 3 mm/s at bridge or aging segment</td>
+          <td>Schedule structural inspection within 24–48 hours.</td>
+        </tr>
+        <tr>
+          <td>Pressure Anomaly</td>
+          <td><span class="badge badge-blue">Watch</span></td>
+          <td>Pressure outside expected band without flow deviation</td>
+          <td>Monitor closely. May indicate valve issue or air pocket.</td>
+        </tr>
+        <tr>
+          <td>Nominal</td>
+          <td><span class="badge badge-green">Safe</span></td>
+          <td>All parameters within safe operating bands</td>
+          <td>No action required. Routine logging continues.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2>Network details</h2>
+    <p><strong style="color:var(--text);font-weight:500;">Source:</strong> Surya Water Treatment Plant, Uttan, Bhayander West — the primary intake for the entire MBMC distribution network.</p>
+    <p><strong style="color:var(--text);font-weight:500;">Route:</strong> Surya WTP → Pump House 1 → NH-8 Junction → Mira Road East → Bhayander Bridge → Central Mira Road → Bhayander West → Kashimira → Distribution End (Thane boundary).</p>
+    <p><strong style="color:var(--text);font-weight:500;">Infrastructure:</strong> 1000mm diameter main transmission main, commissioned 2024. Designed capacity of 218 MLD serving an estimated population of 1.2 million across the Mira Bhayandar urban area.</p>
+    <p><strong style="color:var(--text);font-weight:500;">Monitoring:</strong> 12 IoT sensor nodes measuring 5 parameters each. Central aggregation at HUB-01, MBMC HQ. Network uptime maintained at 99.8% with redundant failover.</p>
+  </div>
+
+  <a href="index.html" class="back-link">← Back to Dashboard</a>
+
+</div>
+
+<footer>
+  <div>HydraSense Pipeline Intelligence · MBMC Network · Mira Bhayandar, Maharashtra</div>
+  <div></div>
+</footer>
+
+</body>
+</html>
